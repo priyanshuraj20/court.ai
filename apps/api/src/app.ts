@@ -1,0 +1,53 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { getEnv } from './config/env.js';
+import { logger } from './config/logger.js';
+import { correlationIdMiddleware } from './middleware/correlation-id.js';
+import { errorHandler } from './middleware/error-handler.js';
+import { adminAuditRouter } from './modules/audit/audit.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { superAdminRouter } from './modules/courts/courts.routes.js';
+import { NotFoundError } from './utils/errors.js';
+
+export function createApp(): express.Express {
+  const env = getEnv();
+  const app = express();
+
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: env.CORS_ORIGIN,
+      credentials: true,
+    }),
+  );
+  app.use(express.json({ limit: '1mb' }));
+  app.use(cookieParser());
+  app.use(correlationIdMiddleware);
+
+  if (env.NODE_ENV !== 'test') {
+    app.use(
+      pinoHttp({
+        logger,
+        genReqId: (req) => req.correlationId,
+      }),
+    );
+  }
+
+  app.get('/api/v1/health', (_req, res) => {
+    res.json({ data: { status: 'ok', service: 'court-ai-api' } });
+  });
+
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/admin', superAdminRouter);
+  app.use('/api/v1/admin/audit-logs', adminAuditRouter);
+
+  app.use((_req, _res, next) => {
+    next(new NotFoundError('Route not found'));
+  });
+
+  app.use(errorHandler);
+  return app;
+}

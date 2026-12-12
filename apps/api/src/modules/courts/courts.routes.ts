@@ -1,0 +1,54 @@
+import { Router } from 'express';
+import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { validate } from '../../middleware/validate.js';
+import {
+  createCourtHandler,
+  createInvitationHandler,
+  dashboardHandler,
+  deactivateCourtHandler,
+  listCourtsHandler,
+  listInvitationsHandler,
+  revokeInvitationHandler,
+  updateCourtHandler,
+} from './courts.controller.js';
+import {
+  courtIdParamsSchema,
+  createCourtSchema,
+  createInvitationSchema,
+  invitationIdParamsSchema,
+  listInvitationsQuerySchema,
+  paginationQuerySchema,
+  updateCourtSchema,
+} from './courts.schemas.js';
+
+export const superAdminRouter = Router();
+
+superAdminRouter.use(requireAuth, requireRole('SUPER_ADMIN'));
+
+superAdminRouter.get('/dashboard', dashboardHandler);
+
+superAdminRouter.get('/courts', validate(paginationQuerySchema, 'query'), listCourtsHandler);
+superAdminRouter.post('/courts', validate(createCourtSchema), createCourtHandler);
+superAdminRouter.patch(
+  '/courts/:id',
+  validate(courtIdParamsSchema, 'params'),
+  validate(updateCourtSchema),
+  updateCourtHandler,
+);
+superAdminRouter.post(
+  '/courts/:id/deactivate',
+  validate(courtIdParamsSchema, 'params'),
+  deactivateCourtHandler,
+);
+
+superAdminRouter.get(
+  '/invitations',
+  validate(listInvitationsQuerySchema, 'query'),
+  listInvitationsHandler,
+);
+superAdminRouter.post('/invitations', validate(createInvitationSchema), createInvitationHandler);
+superAdminRouter.post(
+  '/invitations/:id/revoke',
+  validate(invitationIdParamsSchema, 'params'),
+  revokeInvitationHandler,
+);

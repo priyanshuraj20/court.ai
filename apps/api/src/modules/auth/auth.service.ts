@@ -1,0 +1,260 @@
+import crypto from 'node:crypto';
+import type { AuthSessionDTO, AuthUserDTO } from '@court-ai/shared-types';
+import { prisma } from '../../config/db.js';
+import { getEnv } from '../../config/env.js';
+import { resolveAuthUser } from '../../middleware/auth.js';
+import {
+  generateRandomToken,
+  hashPassword,
+  hashToken,
+  signAccessToken,
+  verifyPassword,
+} from '../../utils/crypto.js';
+import { BadRequestError, ConflictError, ForbiddenError, UnauthorizedError } from '../../utils/errors.js';
+import { recordAudit } from '../audit/audit.service.js';
+import type { AcceptInvitationInput, LoginInput } from './auth.schemas.js';
+
+export interface AuthSessionWithRefresh {
+  session: AuthSessionDTO;
+  refreshToken: string;
+}
+
+function getRefreshExpiryDate(): Date {
+  const env = getEnv();
+  return new Date(Date.now() + env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000);
+}
+
+async function issueSession(user: AuthUserDTO, familyId?: string): Promise<AuthSessionWithRefresh> {
+  const rawRefresh = generateRandomToken(48);
+  const refreshHash = hashToken(rawRefresh);
+  const tokenFamily = familyId ?? crypto.randomUUID();
+
+  await prisma.refreshToken.create({
+    data: {
+      userId: user.id,
+      tokenHash: refreshHash,
+      familyId: tokenFamily,
+      expiresAt: getRefreshExpiryDate(),
+    },
+  });
+
+  const accessToken = signAccessToken({
+    sub: user.id,
+    role: user.role,
+    courtId: user.courtId,
+  });
+
+  return {
+    session: { accessToken, user },
+    refreshToken: rawRefresh,
+  };
+}
+
+export async function login(input: LoginInput, correlationId?: string): Promise<AuthSessionWithRefresh> {
+  const userRecord = await prisma.user.findFirst({
+    where: { email: { equals: input.email.trim(), mode: 'insensitive' } },
+  });
+
+  if (!userRecord) {
+    throw new UnauthorizedError('Invalid email or password');
+  }
+
+  const validPassword = await verifyPassword(userRecord.passwordHash, input.password);
+  if (!validPassword) {
+    throw new UnauthorizedError('Invalid email or password');
+  }
+
+  if (userRecord.status !== 'active') {
+    throw new ForbiddenError('Your account has been deactivated');
+  }
+
+  const authUser = await resolveAuthUser(userRecord.id);
+  if (!authUser) {
+    throw new ForbiddenError('Your court organisation or role is currently inactive');
+  }
+
+  const result = await issueSession(authUser);
+
+  await recordAudit({
+    actorId: authUser.id,
+    courtId: authUser.courtId,
+    action: 'AUTH_LOGIN',
+    targetType: 'user',
+    targetId: authUser.id,
+    correlationId,
+  });
+
+  return result;
+}
+
+export async function refreshSession(rawRefreshToken: string | undefined): Promise<AuthSessionWithRefresh> {
+  if (!rawRefreshToken) {
+    throw new UnauthorizedError('Refresh token missing');
+  }
+
+  const tokenHash = hashToken(rawRefreshToken);
+  const existing = await prisma.refreshToken.findUnique({ where: { tokenHash } });
+
+  if (!existing) {
+    throw new UnauthorizedError('Invalid refresh token');
+  }
+
+  // Reuse detection: revoke entire token family if a rotated/revoked token is replayed
+  if (existing.revokedAt) {
+    await prisma.refreshToken.updateMany({
+      where: { familyId: existing.familyId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    throw new UnauthorizedError('Refresh token was revoked');
+  }
+
+  if (existing.expiresAt <= new Date()) {
+    throw new UnauthorizedError('Refresh token expired');
+  }
+
+  const authUser = await resolveAuthUser(existing.userId);
+  if (!authUser) {
+    await prisma.refreshToken.updateMany({
+      where: { familyId: existing.familyId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    throw new UnauthorizedError('Account or court is inactive');
+  }
+
+  const newRawRefresh = generateRandomToken(48);
+  const newRefreshHash = hashToken(newRawRefresh);
+  const newTokenId = crypto.randomUUID();
+
+  await prisma.$transaction(async (tx) => {
+    const updated = await tx.refreshToken.updateMany({
+      where: { id: existing.id, revokedAt: null },
+      data: { revokedAt: new Date(), replacedById: newTokenId },
+    });
+    if (updated.count !== 1) {
+      throw new UnauthorizedError('Refresh token rotation conflict');
+    }
+    await tx.refreshToken.create({
+      data: {
+        id: newTokenId,
+        userId: authUser.id,
+        tokenHash: newRefreshHash,
+        familyId: existing.familyId,
+        expiresAt: getRefreshExpiryDate(),
+      },
+    });
+  });
+
+  const accessToken = signAccessToken({
+    sub: authUser.id,
+    role: authUser.role,
+    courtId: authUser.courtId,
+  });
+
+  return {
+    session: { accessToken, user: authUser },
+    refreshToken: newRawRefresh,
+  };
+}
+
+export async function logout(rawRefreshToken: string | undefined, actorId?: string): Promise<void> {
+  if (!rawRefreshToken) return;
+  const tokenHash = hashToken(rawRefreshToken);
+  await prisma.refreshToken.updateMany({
+    where: { tokenHash, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+  if (actorId) {
+    await recordAudit({
+      actorId,
+      action: 'AUTH_LOGOUT',
+      targetType: 'user',
+      targetId: actorId,
+    });
+  }
+}
+
+export async function acceptCourtAdminInvitation(
+  input: AcceptInvitationInput,
+  correlationId?: string,
+): Promise<AuthSessionWithRefresh> {
+  const tokenHash = hashToken(input.token);
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const passwordHash = await hashPassword(input.password);
+
+  const createdUserId = await prisma.$transaction(async (tx) => {
+    // Atomic conditional consume prevents concurrent double-redemption
+    const consumed = await tx.$queryRaw<Array<{ id: string; court_id: string; email: string }>>`
+      UPDATE "court_invitations" ci
+      SET "used_at" = NOW()
+      FROM "courts" c
+      WHERE ci."court_id" = c."id"
+        AND ci."token_hash" = ${tokenHash}
+        AND ci."used_at" IS NULL
+        AND ci."revoked_at" IS NULL
+        AND ci."expires_at" > NOW()
+        AND LOWER(ci."email") = ${normalizedEmail}
+        AND c."status" = 'active'
+      RETURNING ci."id", ci."court_id", ci."email"
+    `;
+
+    const invite = consumed[0];
+    if (!invite) {
+      throw new BadRequestError(
+        'Invitation is invalid, expired, revoked, already used, or does not match the email/court.',
+      );
+    }
+
+    const existingUser = await tx.user.findFirst({
+      where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    const user = await tx.user.create({
+      data: {
+        name: input.name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        globalRole: 'NONE',
+        status: 'active',
+      },
+    });
+
+    await tx.userCourtRole.create({
+      data: {
+        userId: user.id,
+        courtId: invite.court_id,
+        role: 'COURT_ADMIN',
+        status: 'active',
+      },
+    });
+
+    await tx.courtInvitation.update({
+      where: { id: invite.id },
+      data: { acceptedByUserId: user.id },
+    });
+
+    await recordAudit(
+      {
+        actorId: user.id,
+        courtId: invite.court_id,
+        action: 'COURT_ADMIN_INVITATION_ACCEPTED',
+        targetType: 'court_invitation',
+        targetId: invite.id,
+        correlationId,
+        metadata: { email: normalizedEmail },
+      },
+      tx,
+    );
+
+    return user.id;
+  });
+
+  const authUser = await resolveAuthUser(createdUserId);
+  if (!authUser) {
+    throw new ForbiddenError('Created user could not be resolved');
+  }
+  return issueSession(authUser);
+}

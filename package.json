@@ -1,0 +1,21 @@
+{
+  "name": "court-ai",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "packages/shared-types",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/api && npm run build --workspace=@court-ai/web",
+    "typecheck": "npm run typecheck --workspace=@court-ai/shared-types && npm run typecheck --workspace=@court-ai/api && npm run typecheck --workspace=@court-ai/web",
+    "lint": "npm run lint --workspace=@court-ai/api && npm run lint --workspace=@court-ai/web",
+    "test": "npm run test --workspace=@court-ai/api && npm run test --workspace=@court-ai/web",
+    "dev:api": "npm run dev --workspace=@court-ai/api",
+    "dev:web": "npm run dev --workspace=@court-ai/web"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

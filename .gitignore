@@ -1,0 +1,13 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.env.*.local
+*.log
+coverage/
+.playwright-report/
+test-results/
+apps/web/.vite/
+.DS_Store
+Thumbs.db
