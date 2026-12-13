@@ -104,3 +104,33 @@ class TranscriptSummaryResponse(BaseModel):
     next_steps: list[str]
     citations: list[CitationOut]
     model: str
+
+
+class DocumentSummaryRequest(BaseModel):
+    document_id: str
+    document_title: str
+
+
+class DocumentSummaryResponse(BaseModel):
+    document_id: str
+    document_title: str
+    summary: str
+    key_points: list[str]
+    citations: list[CitationOut]
+    model: str
+
+
+class DocumentExtractRequest(BaseModel):
+    document_id: str
+    document_title: str
+
+
+class DocumentExtractResponse(BaseModel):
+    document_id: str
+    document_title: str
+    parties: list[str]
+    key_dates: list[str]
+    relief_sought: list[str]
+    key_clauses: list[str]
+    citations: list[CitationOut]
+    model: str

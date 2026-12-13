@@ -15,6 +15,7 @@ import { superAdminRouter } from './modules/courts/courts.routes.js';
 import { caseDocumentsRouter, documentsRouter } from './modules/documents/documents.routes.js';
 import { hearingsRouter } from './modules/hearings/hearings.routes.js';
 import { judgeRouter } from './modules/judge/judge.routes.js';
+import { lawyerRouter } from './modules/lawyer/lawyer.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 export function createApp(): express.Express {
@@ -59,6 +60,7 @@ export function createApp(): express.Express {
   app.use('/api/v1/hearings', hearingsRouter);
   app.use('/api/v1/documents', documentsRouter);
   app.use('/api/v1/judge', judgeRouter);
+  app.use('/api/v1/lawyer', lawyerRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));

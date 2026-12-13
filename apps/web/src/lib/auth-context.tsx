@@ -20,6 +20,7 @@ interface AuthContextValue {
   login: (payload: LoginRequestDTO) => Promise<AuthUserDTO>;
   acceptInvitation: (payload: AcceptInvitationRequestDTO) => Promise<AuthUserDTO>;
   registerWithLicense: (payload: RegisterWithLicenseRequestDTO) => Promise<AuthUserDTO>;
+  applySession: (session: AuthSessionDTO) => void;
   logout: () => Promise<void>;
 }
 
@@ -94,6 +95,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const applySession = useCallback((session: AuthSessionDTO) => {
+    setAccessToken(session.accessToken);
+    setUser(session.user);
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST', skipAuthRefresh: true });
@@ -108,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isInitializing, login, acceptInvitation, registerWithLicense, logout }}
+      value={{ user, isInitializing, login, acceptInvitation, registerWithLicense, applySession, logout }}
     >
       {children}
     </AuthContext.Provider>

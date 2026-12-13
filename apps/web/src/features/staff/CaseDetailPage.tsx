@@ -19,6 +19,7 @@ import {
 import { FormField, SelectInput, TextInput } from '../../components/FormField';
 import { ConfirmModal } from '../../components/Modals';
 import { StatusBadge } from '../../components/StatusBadge';
+import { CaseAccessPanel } from './CaseAccessPanel';
 import {
   assignCaseJudge,
   downloadDocument,
@@ -485,6 +486,8 @@ export function CaseDetailPage() {
           <DataTable columns={docColumns} items={data.documents} getKey={(d) => d.id} />
         )}
       </section>
+
+      <CaseAccessPanel caseId={data.id} onChanged={(msg) => setBanner(msg)} />
 
       <section className="space-y-3">
         <h2 className="heading-editorial text-lg text-[#111111]">Case History &amp; Timeline</h2>

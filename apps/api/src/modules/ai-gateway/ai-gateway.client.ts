@@ -78,6 +78,26 @@ export interface AiTranscriptSummaryResult {
   model: string;
 }
 
+export interface AiDocumentSummaryResult {
+  document_id: string;
+  document_title: string;
+  summary: string;
+  key_points: string[];
+  citations: AiCitationOut[];
+  model: string;
+}
+
+export interface AiDocumentExtractResult {
+  document_id: string;
+  document_title: string;
+  parties: string[];
+  key_dates: string[];
+  relief_sought: string[];
+  key_clauses: string[];
+  citations: AiCitationOut[];
+  model: string;
+}
+
 export async function readableToBuffer(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) {
@@ -290,4 +310,60 @@ export async function summarizeTranscriptInAiService(params: {
     );
   }
   return parseAiResponse<AiTranscriptSummaryResult>(res);
+}
+
+export async function summarizeDocumentInAiService(params: {
+  documentId: string;
+  documentTitle: string;
+  correlationId?: string;
+}): Promise<AiDocumentSummaryResult> {
+  const env = getEnv();
+  let res: Response;
+  try {
+    res = await fetch(`${env.AI_SERVICE_URL}/internal/summaries/document`, {
+      method: 'POST',
+      headers: {
+        ...getAiHeaders(params.correlationId),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        document_id: params.documentId,
+        document_title: params.documentTitle,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (err) {
+    throw new ServiceUnavailableError(
+      err instanceof Error ? `AI service unreachable: ${err.message}` : 'AI service unreachable',
+    );
+  }
+  return parseAiResponse<AiDocumentSummaryResult>(res);
+}
+
+export async function extractDocumentInAiService(params: {
+  documentId: string;
+  documentTitle: string;
+  correlationId?: string;
+}): Promise<AiDocumentExtractResult> {
+  const env = getEnv();
+  let res: Response;
+  try {
+    res = await fetch(`${env.AI_SERVICE_URL}/internal/documents/extract`, {
+      method: 'POST',
+      headers: {
+        ...getAiHeaders(params.correlationId),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        document_id: params.documentId,
+        document_title: params.documentTitle,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (err) {
+    throw new ServiceUnavailableError(
+      err instanceof Error ? `AI service unreachable: ${err.message}` : 'AI service unreachable',
+    );
+  }
+  return parseAiResponse<AiDocumentExtractResult>(res);
 }

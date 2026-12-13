@@ -15,7 +15,7 @@ export async function processDocumentIngestionJob(
   const { documentId, courtId, caseId, correlationId } = job.data;
 
   const existing = await prisma.document.findFirst({
-    where: { id: documentId, courtId, deletedAt: null },
+    where: { id: documentId, ...(courtId ? { courtId } : {}), deletedAt: null },
   });
   if (!existing) {
     logger.warn({ documentId, correlationId }, 'Document missing or deleted before ingestion');
@@ -54,8 +54,8 @@ export async function processDocumentIngestionJob(
 
     const aiResult = await ingestDocumentInAiService({
       documentId: processingDoc.id,
-      courtId,
-      caseId: processingDoc.caseId ?? caseId,
+      courtId: courtId || 'private',
+      caseId: processingDoc.caseId ?? (caseId || 'private'),
       extractionVersion: processingDoc.extractionVersion,
       pdfBuffer,
       filename: `${processingDoc.id}.pdf`,

@@ -3,6 +3,8 @@ import {
   assignJudgeSchema,
   caseIdParamsSchema,
   createCaseSchema,
+  grantAccessParamsSchema,
+  grantLawyerAccessSchema,
   listCasesQuerySchema,
   updateCaseStatusSchema,
 } from './cases.schemas.js';
@@ -11,8 +13,12 @@ import {
   createCase,
   getCaseDetail,
   getStaffDashboard,
+  grantCaseLawyerAccess,
+  listApprovedLawyers,
+  listCaseAccessGrants,
   listCases,
   listCourtJudges,
+  revokeCaseAccessGrant,
   updateCaseStatus,
 } from './cases.service.js';
 
@@ -23,6 +29,74 @@ export async function staffDashboardHandler(
 ): Promise<void> {
   try {
     const data = await getStaffDashboard(req.auth!.courtId!);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listApprovedLawyersHandler(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const data = await listApprovedLawyers();
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listCaseAccessGrantsHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id } = caseIdParamsSchema.parse(req.params);
+    const data = await listCaseAccessGrants(req.auth!.courtId!, id);
+    res.json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function grantCaseLawyerAccessHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id } = caseIdParamsSchema.parse(req.params);
+    const body = grantLawyerAccessSchema.parse(req.body);
+    const data = await grantCaseLawyerAccess(
+      req.auth!.courtId!,
+      id,
+      req.auth!.id,
+      body,
+      req.correlationId,
+    );
+    res.status(201).json({ data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function revokeCaseAccessGrantHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const { id, grantId } = grantAccessParamsSchema.parse(req.params);
+    const data = await revokeCaseAccessGrant(
+      req.auth!.courtId!,
+      id,
+      grantId,
+      req.auth!.id,
+      req.correlationId,
+    );
     res.json({ data });
   } catch (err) {
     next(err);

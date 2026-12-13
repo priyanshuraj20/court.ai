@@ -1,6 +1,7 @@
 import type {
   ApiErrorResponse,
   ApiSuccessResponse,
+  CaseAccessGrantDTO,
   CaseDTO,
   CaseDetailDTO,
   CaseStatus,
@@ -10,9 +11,11 @@ import type {
   DocumentDTO,
   DocumentType,
   DocumentVisibility,
+  GrantLawyerAccessRequestDTO,
   HearingDTO,
   HearingStatus,
   JudgeOptionDTO,
+  LawyerProfileDTO,
   PaginationMeta,
   StaffDashboardDTO,
   UpdateCaseStatusRequestDTO,
@@ -188,4 +191,35 @@ export async function downloadDocument(documentId: string, title: string): Promi
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+export async function fetchApprovedLawyers(): Promise<LawyerProfileDTO[]> {
+  const res = await apiRequest<LawyerProfileDTO[]>('/staff/lawyers');
+  return res.data;
+}
+
+export async function fetchCaseAccessGrants(caseId: string): Promise<CaseAccessGrantDTO[]> {
+  const res = await apiRequest<CaseAccessGrantDTO[]>(`/cases/${caseId}/access-grants`);
+  return res.data;
+}
+
+export async function grantCaseLawyerAccess(
+  caseId: string,
+  payload: GrantLawyerAccessRequestDTO,
+): Promise<CaseAccessGrantDTO> {
+  const res = await apiRequest<CaseAccessGrantDTO>(`/cases/${caseId}/access-grants`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
+}
+
+export async function revokeCaseAccessGrant(
+  caseId: string,
+  grantId: string,
+): Promise<CaseAccessGrantDTO> {
+  const res = await apiRequest<CaseAccessGrantDTO>(`/cases/${caseId}/access-grants/${grantId}`, {
+    method: 'DELETE',
+  });
+  return res.data;
 }

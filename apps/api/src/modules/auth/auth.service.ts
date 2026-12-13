@@ -16,6 +16,7 @@ import { recordAudit } from '../audit/audit.service.js';
 import type {
   AcceptInvitationInput,
   LoginInput,
+  RegisterLawyerInput,
   RegisterWithLicenseInput,
 } from './auth.schemas.js';
 
@@ -347,6 +348,71 @@ export async function registerWithLicense(
         targetId: license.id,
         correlationId,
         metadata: { role: license.role, email: normalizedEmail },
+      },
+      tx,
+    );
+
+    return user.id;
+  });
+
+  const authUser = await resolveAuthUser(createdUserId);
+  if (!authUser) {
+    throw new ForbiddenError('Created user could not be resolved');
+  }
+  return issueSession(authUser);
+}
+
+export async function registerLawyer(
+  input: RegisterLawyerInput,
+  correlationId?: string,
+): Promise<AuthSessionWithRefresh> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const enrolmentNumber = input.enrolmentNumber.trim().toUpperCase();
+  const passwordHash = await hashPassword(input.password);
+
+  const createdUserId = await prisma.$transaction(async (tx) => {
+    const existingEmail = await tx.user.findFirst({
+      where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingEmail) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    const existingEnrolment = await tx.lawyerProfile.findFirst({
+      where: { enrolmentNumber: { equals: enrolmentNumber, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingEnrolment) {
+      throw new ConflictError('A lawyer with this Bar Council enrolment number already exists');
+    }
+
+    const user = await tx.user.create({
+      data: {
+        name: input.name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        globalRole: 'LAWYER',
+        status: 'active',
+      },
+    });
+
+    const profile = await tx.lawyerProfile.create({
+      data: {
+        userId: user.id,
+        enrolmentNumber,
+        verificationStatus: 'pending',
+      },
+    });
+
+    await recordAudit(
+      {
+        actorId: user.id,
+        action: 'LAWYER_REGISTERED',
+        targetType: 'lawyer_profile',
+        targetId: profile.id,
+        correlationId,
+        metadata: { email: normalizedEmail, enrolmentNumber },
       },
       tx,
     );

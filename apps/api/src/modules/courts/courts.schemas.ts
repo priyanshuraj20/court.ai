@@ -54,6 +54,23 @@ export const listInvitationsQuerySchema = z.object({
   courtId: z.string().uuid().optional(),
 });
 
+export const lawyerProfileIdParamsSchema = z.object({
+  id: z.string().uuid('Invalid lawyer profile ID'),
+});
+
+export const listLawyersQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(100).default(20),
+  status: z.enum(['pending', 'approved', 'rejected']).optional(),
+  search: z.string().trim().max(100).optional(),
+});
+
+export const verifyLawyerSchema = z.object({
+  verificationStatus: z.enum(['approved', 'rejected']),
+  rejectionReason: z.string().trim().max(300).optional(),
+});
+
 export type CreateCourtInput = z.infer<typeof createCourtSchema>;
 export type UpdateCourtInput = z.infer<typeof updateCourtSchema>;
 export type CreateInvitationInput = z.infer<typeof createInvitationSchema>;
+export type VerifyLawyerInput = z.infer<typeof verifyLawyerSchema>;

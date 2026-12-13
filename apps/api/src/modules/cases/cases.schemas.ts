@@ -59,6 +59,18 @@ export const assignJudgeSchema = z.object({
   judgeId: z.string().uuid('Invalid Judge ID').nullable(),
 });
 
+export const grantAccessParamsSchema = z.object({
+  id: z.string().uuid('Invalid case ID'),
+  grantId: z.string().uuid('Invalid grant ID'),
+});
+
+export const grantLawyerAccessSchema = z.object({
+  lawyerUserId: z.string().uuid('Invalid lawyer user ID'),
+  accessType: z.enum(['lawyer_representation', 'read_only']).default('lawyer_representation'),
+  expiresAt: z.string().datetime().optional(),
+});
+
 export type CreateCaseInput = z.infer<typeof createCaseSchema>;
 export type ListCasesQuery = z.infer<typeof listCasesQuerySchema>;
 export type UpdateCaseStatusInput = z.infer<typeof updateCaseStatusSchema>;
+export type GrantLawyerAccessInput = z.infer<typeof grantLawyerAccessSchema>;

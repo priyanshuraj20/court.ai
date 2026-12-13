@@ -31,6 +31,22 @@ export const registerWithLicenseSchema = z.object({
     }),
 });
 
+export const registerLawyerSchema = z.object({
+  name: z.string().trim().min(2, 'Full name must be at least 2 characters').max(150),
+  email: z.string().trim().email('Please enter a valid email address'),
+  password: z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128, 'Password is too long'),
+  enrolmentNumber: z
+    .string()
+    .trim()
+    .min(3, 'Bar Council enrolment number is required')
+    .max(80, 'Enrolment number is too long')
+    .transform((v) => v.toUpperCase()),
+});
+
 export type LoginInput = z.infer<typeof loginSchema>;
 export type AcceptInvitationInput = z.infer<typeof acceptInvitationSchema>;
 export type RegisterWithLicenseInput = z.infer<typeof registerWithLicenseSchema>;
+export type RegisterLawyerInput = z.infer<typeof registerLawyerSchema>;

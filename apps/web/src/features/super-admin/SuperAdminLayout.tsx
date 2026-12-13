@@ -1,4 +1,4 @@
-import { Building2, FileClock, LayoutDashboard, MailPlus } from 'lucide-react';
+import { Building2, FileClock, LayoutDashboard, MailPlus, Scale } from 'lucide-react';
 import { Outlet } from 'react-router-dom';
 import { AppShell, type NavItem } from '../../components/AppShell';
 
@@ -17,6 +17,11 @@ const SUPER_ADMIN_NAV: NavItem[] = [
     to: '/super-admin/invitations',
     label: 'Invitations',
     icon: <MailPlus className="h-4 w-4" aria-hidden="true" />,
+  },
+  {
+    to: '/super-admin/lawyers',
+    label: 'Lawyers',
+    icon: <Scale className="h-4 w-4" aria-hidden="true" />,
   },
   {
     to: '/super-admin/audit-logs',

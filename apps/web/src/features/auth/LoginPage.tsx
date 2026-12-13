@@ -41,6 +41,8 @@ export function LoginPage() {
         navigate('/court-staff/dashboard', { replace: true });
       } else if (user.role === 'JUDGE') {
         navigate('/judge/dashboard', { replace: true });
+      } else if (user.role === 'LAWYER') {
+        navigate('/lawyer/dashboard', { replace: true });
       } else {
         navigate('/portal-pending', { replace: true });
       }
@@ -76,6 +78,12 @@ export function LoginPage() {
             Have a Judge or Court Staff license key?{' '}
             <Link to="/register/license" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
               Register with license key
+            </Link>
+          </p>
+          <p>
+            Advocate / Counsel?{' '}
+            <Link to="/register/lawyer" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
+              Register as Lawyer
             </Link>
           </p>
         </div>

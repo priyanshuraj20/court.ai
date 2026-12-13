@@ -1,5 +1,11 @@
 import type { Prisma } from '@prisma/client';
-import type { CourtDTO, PaginationMeta, SuperAdminDashboardDTO } from '@court-ai/shared-types';
+import type {
+  CourtDTO,
+  LawyerProfileDTO,
+  LawyerVerificationStatus,
+  PaginationMeta,
+  SuperAdminDashboardDTO,
+} from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
 import { invalidateAuthUserCache } from '../../middleware/auth.js';
 import { ConflictError, NotFoundError } from '../../utils/errors.js';
@@ -281,4 +287,122 @@ export async function activateCourt(
 
   invalidateAuthUserCache();
   return mapCourt(activated);
+}
+
+function mapLawyerProfile(row: {
+  id: string;
+  userId: string;
+  enrolmentNumber: string;
+  verificationStatus: LawyerVerificationStatus;
+  reviewedBy: string | null;
+  reviewedAt: Date | null;
+  rejectionReason: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+  user: { name: string; email: string };
+}): LawyerProfileDTO {
+  return {
+    id: row.id,
+    userId: row.userId,
+    name: row.user.name,
+    email: row.user.email,
+    enrolmentNumber: row.enrolmentNumber,
+    verificationStatus: row.verificationStatus,
+    reviewedBy: row.reviewedBy,
+    reviewedAt: row.reviewedAt ? row.reviewedAt.toISOString() : null,
+    rejectionReason: row.rejectionReason,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+export async function listLawyers(params: {
+  page: number;
+  pageSize: number;
+  status?: LawyerVerificationStatus;
+  search?: string;
+}): Promise<{ items: LawyerProfileDTO[]; meta: PaginationMeta }> {
+  const where: Prisma.LawyerProfileWhereInput = {
+    ...(params.status ? { verificationStatus: params.status } : {}),
+    ...(params.search
+      ? {
+          OR: [
+            { enrolmentNumber: { contains: params.search, mode: 'insensitive' } },
+            { user: { name: { contains: params.search, mode: 'insensitive' } } },
+            { user: { email: { contains: params.search, mode: 'insensitive' } } },
+          ],
+        }
+      : {}),
+  };
+
+  const [total, rows] = await Promise.all([
+    prisma.lawyerProfile.count({ where }),
+    prisma.lawyerProfile.findMany({
+      where,
+      include: { user: { select: { name: true, email: true } } },
+      orderBy: [{ verificationStatus: 'asc' }, { createdAt: 'desc' }],
+      skip: (params.page - 1) * params.pageSize,
+      take: params.pageSize,
+    }),
+  ]);
+
+  return {
+    items: rows.map(mapLawyerProfile),
+    meta: {
+      page: params.page,
+      pageSize: params.pageSize,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / params.pageSize)),
+    },
+  };
+}
+
+export async function verifyLawyer(
+  profileId: string,
+  input: { verificationStatus: 'approved' | 'rejected'; rejectionReason?: string },
+  actorId: string,
+  correlationId?: string,
+): Promise<LawyerProfileDTO> {
+  const existing = await prisma.lawyerProfile.findUnique({
+    where: { id: profileId },
+    include: { user: { select: { name: true, email: true } } },
+  });
+  if (!existing) {
+    throw new NotFoundError('Lawyer profile not found');
+  }
+
+  const updated = await prisma.$transaction(async (tx) => {
+    const saved = await tx.lawyerProfile.update({
+      where: { id: profileId },
+      data: {
+        verificationStatus: input.verificationStatus,
+        reviewedBy: actorId,
+        reviewedAt: new Date(),
+        rejectionReason:
+          input.verificationStatus === 'rejected' ? (input.rejectionReason?.trim() || 'Verification rejected') : null,
+      },
+      include: { user: { select: { name: true, email: true } } },
+    });
+
+    await recordAudit(
+      {
+        actorId,
+        action: input.verificationStatus === 'approved' ? 'LAWYER_APPROVED' : 'LAWYER_REJECTED',
+        targetType: 'lawyer_profile',
+        targetId: profileId,
+        correlationId,
+        metadata: {
+          lawyerUserId: existing.userId,
+          enrolmentNumber: existing.enrolmentNumber,
+          rejectionReason: saved.rejectionReason,
+        },
+      },
+      tx,
+    );
+
+    return saved;
+  });
+
+  invalidateAuthUserCache(existing.userId);
+  return mapLawyerProfile(updated);
 }

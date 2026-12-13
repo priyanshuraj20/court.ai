@@ -138,7 +138,7 @@ export function mapSummary(row: {
   sourceType: SummaryDTO['sourceType'];
   sourceId: string;
   caseId: string | null;
-  courtId: string;
+  courtId: string | null;
   language: SummaryDTO['language'];
   originalContentJson: unknown;
   editedContentJson: unknown;

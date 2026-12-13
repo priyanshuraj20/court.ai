@@ -9,17 +9,22 @@ import {
   deactivateCourtHandler,
   listCourtsHandler,
   listInvitationsHandler,
+  listLawyersHandler,
   revokeInvitationHandler,
   updateCourtHandler,
+  verifyLawyerHandler,
 } from './courts.controller.js';
 import {
   courtIdParamsSchema,
   createCourtSchema,
   createInvitationSchema,
   invitationIdParamsSchema,
+  lawyerProfileIdParamsSchema,
   listInvitationsQuerySchema,
+  listLawyersQuerySchema,
   paginationQuerySchema,
   updateCourtSchema,
+  verifyLawyerSchema,
 } from './courts.schemas.js';
 
 export const superAdminRouter = Router();
@@ -57,4 +62,16 @@ superAdminRouter.post(
   '/invitations/:id/revoke',
   validate(invitationIdParamsSchema, 'params'),
   revokeInvitationHandler,
+);
+
+superAdminRouter.get(
+  '/lawyers',
+  validate(listLawyersQuerySchema, 'query'),
+  listLawyersHandler,
+);
+superAdminRouter.patch(
+  '/lawyers/:id/verify',
+  validate(lawyerProfileIdParamsSchema, 'params'),
+  validate(verifyLawyerSchema),
+  verifyLawyerHandler,
 );

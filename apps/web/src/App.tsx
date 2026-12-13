@@ -5,6 +5,7 @@ import { LoadingSkeleton } from './components/FeedbackStates';
 import { AcceptInvitationPage } from './features/auth/AcceptInvitationPage';
 import { ForbiddenPage, PortalPendingPage } from './features/auth/ForbiddenPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { RegisterLawyerPage } from './features/auth/RegisterLawyerPage';
 import { RegisterLicensePage } from './features/auth/RegisterLicensePage';
 import { CourtAdminDashboardPage } from './features/court-admin/CourtAdminDashboardPage';
 import { CourtAdminLayout } from './features/court-admin/CourtAdminLayout';
@@ -18,6 +19,11 @@ import { JudgeHearingWorkspacePage } from './features/judge/JudgeHearingWorkspac
 import { JudgeHearingsPage } from './features/judge/JudgeHearingsPage';
 import { JudgeLayout } from './features/judge/JudgeLayout';
 import { LandingPage } from './features/landing/LandingPage';
+import { LawyerCaseDetailPage } from './features/lawyer/LawyerCaseDetailPage';
+import { LawyerCasesPage } from './features/lawyer/LawyerCasesPage';
+import { LawyerDashboardPage } from './features/lawyer/LawyerDashboardPage';
+import { LawyerDocumentsPage } from './features/lawyer/LawyerDocumentsPage';
+import { LawyerLayout } from './features/lawyer/LawyerLayout';
 import { CaseDetailPage } from './features/staff/CaseDetailPage';
 import { CasesPage } from './features/staff/CasesPage';
 import { HearingsPage } from './features/staff/HearingsPage';
@@ -26,6 +32,7 @@ import { StaffLayout } from './features/staff/StaffLayout';
 import { AuditLogsPage } from './features/super-admin/AuditLogsPage';
 import { CourtsPage } from './features/super-admin/CourtsPage';
 import { InvitationsPage } from './features/super-admin/InvitationsPage';
+import { LawyerVerificationPage } from './features/super-admin/LawyerVerificationPage';
 import { SuperAdminDashboardPage } from './features/super-admin/SuperAdminDashboardPage';
 import { SuperAdminLayout } from './features/super-admin/SuperAdminLayout';
 import { AuthProvider, useAuth } from './lib/auth-context';
@@ -67,6 +74,7 @@ export function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
             <Route path="/register/license" element={<RegisterLicensePage />} />
+            <Route path="/register/lawyer" element={<RegisterLawyerPage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />
             <Route path="/portal-pending" element={<PortalPendingPage />} />
 
@@ -81,6 +89,7 @@ export function App() {
               <Route path="dashboard" element={<SuperAdminDashboardPage />} />
               <Route path="courts" element={<CourtsPage />} />
               <Route path="invitations" element={<InvitationsPage />} />
+              <Route path="lawyers" element={<LawyerVerificationPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />
             </Route>
 
@@ -126,6 +135,20 @@ export function App() {
               <Route path="cases/:id" element={<JudgeCaseDetailPage />} />
               <Route path="hearings" element={<JudgeHearingsPage />} />
               <Route path="hearings/:id" element={<JudgeHearingWorkspacePage />} />
+            </Route>
+
+            <Route
+              path="/lawyer"
+              element={
+                <RoleGuard allowed={['LAWYER']}>
+                  <LawyerLayout />
+                </RoleGuard>
+              }
+            >
+              <Route path="dashboard" element={<LawyerDashboardPage />} />
+              <Route path="cases" element={<LawyerCasesPage />} />
+              <Route path="cases/:id" element={<LawyerCaseDetailPage />} />
+              <Route path="documents" element={<LawyerDocumentsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

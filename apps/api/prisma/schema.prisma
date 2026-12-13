@@ -144,6 +144,12 @@ enum SummaryReviewStatus {
   rejected
 }
 
+enum LawyerVerificationStatus {
+  pending
+  approved
+  rejected
+}
+
 model User {
   id                String          @id @default(uuid()) @db.Uuid
   name              String          @db.VarChar(150)
@@ -175,8 +181,10 @@ model User {
   reviewedTranscripts Transcript[]      @relation("TranscriptReviewer")
   approvedTranscripts Transcript[]      @relation("TranscriptApprover")
   editedSegments      TranscriptSegment[] @relation("SegmentEditor")
-  createdSummaries    Summary[]         @relation("SummaryCreator")
-  reviewedSummaries   Summary[]         @relation("SummaryReviewer")
+  createdSummaries    Summary[]           @relation("SummaryCreator")
+  reviewedSummaries   Summary[]           @relation("SummaryReviewer")
+  lawyerProfile       LawyerProfile?      @relation("LawyerProfileUser")
+  reviewedLawyers     LawyerProfile[]     @relation("LawyerProfileReviewer")
 
   @@map("users")
 }
@@ -572,7 +580,7 @@ model Summary {
   sourceType          SummarySourceType   @map("source_type")
   sourceId            String              @map("source_id") @db.Uuid
   caseId              String?             @map("case_id") @db.Uuid
-  courtId             String              @map("court_id") @db.Uuid
+  courtId             String?             @map("court_id") @db.Uuid
   createdBy           String              @map("created_by") @db.Uuid
   audienceRole        SummaryAudienceRole @map("audience_role")
   language            LanguageCode        @default(en)
@@ -588,13 +596,31 @@ model Summary {
   createdAt           DateTime            @default(now()) @map("created_at")
   updatedAt           DateTime            @updatedAt @map("updated_at")
 
-  caseRecord Case? @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  court      Court @relation(fields: [courtId], references: [id], onDelete: Restrict)
-  creator    User  @relation("SummaryCreator", fields: [createdBy], references: [id], onDelete: Restrict)
-  reviewer   User? @relation("SummaryReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+  caseRecord Case?  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  court      Court? @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  creator    User   @relation("SummaryCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  reviewer   User?  @relation("SummaryReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
 
   @@index([caseId, sourceType])
   @@index([sourceType, sourceId])
   @@index([courtId, reviewStatus])
   @@map("summaries")
+}
+
+model LawyerProfile {
+  id                 String                   @id @default(uuid()) @db.Uuid
+  userId             String                   @unique @map("user_id") @db.Uuid
+  enrolmentNumber    String                   @unique @map("enrolment_number") @db.VarChar(80)
+  verificationStatus LawyerVerificationStatus @default(pending) @map("verification_status")
+  reviewedBy         String?                  @map("reviewed_by") @db.Uuid
+  reviewedAt         DateTime?                @map("reviewed_at")
+  rejectionReason    String?                  @map("rejection_reason") @db.VarChar(300)
+  createdAt          DateTime                 @default(now()) @map("created_at")
+  updatedAt          DateTime                 @updatedAt @map("updated_at")
+
+  user     User  @relation("LawyerProfileUser", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer User? @relation("LawyerProfileReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([verificationStatus])
+  @@map("lawyer_profiles")
 }

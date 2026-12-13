@@ -1,4 +1,5 @@
 import type {
+  CaseAccessGrantDTO,
   CaseDTO,
   CaseDetailDTO,
   CaseEventDTO,
@@ -6,6 +7,7 @@ import type {
   DocumentDTO,
   HearingDTO,
   JudgeOptionDTO,
+  LawyerProfileDTO,
   PaginationMeta,
   StaffDashboardDTO,
 } from '@court-ai/shared-types';
@@ -14,7 +16,12 @@ import { randomUUID } from 'node:crypto';
 import { prisma } from '../../config/db.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
-import type { CreateCaseInput, ListCasesQuery, UpdateCaseStatusInput } from './cases.schemas.js';
+import type {
+  CreateCaseInput,
+  GrantLawyerAccessInput,
+  ListCasesQuery,
+  UpdateCaseStatusInput,
+} from './cases.schemas.js';
 import { isValidCaseTransition } from './cases.state-machine.js';
 
 export function mapCase(row: {
@@ -649,4 +656,226 @@ export async function assignCaseJudge(
 
     return mapCase(updated);
   });
+}
+
+export async function listApprovedLawyers(): Promise<LawyerProfileDTO[]> {
+  const rows = await prisma.lawyerProfile.findMany({
+    where: {
+      verificationStatus: 'approved',
+      user: { status: 'active', globalRole: 'LAWYER' },
+    },
+    include: { user: { select: { name: true, email: true } } },
+    orderBy: { user: { name: 'asc' } },
+  });
+
+  return rows.map((r) => ({
+    id: r.id,
+    userId: r.userId,
+    name: r.user.name,
+    email: r.user.email,
+    enrolmentNumber: r.enrolmentNumber,
+    verificationStatus: r.verificationStatus,
+    reviewedBy: r.reviewedBy,
+    reviewedAt: r.reviewedAt ? r.reviewedAt.toISOString() : null,
+    rejectionReason: r.rejectionReason,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+  }));
+}
+
+export async function listCaseAccessGrants(
+  courtId: string,
+  caseId: string,
+): Promise<CaseAccessGrantDTO[]> {
+  const caseRecord = await prisma.case.findFirst({
+    where: { id: caseId, courtId },
+    select: { id: true },
+  });
+  if (!caseRecord) {
+    throw new NotFoundError('Case not found in your court');
+  }
+
+  const grants = await prisma.caseAccessGrant.findMany({
+    where: {
+      caseId,
+      accessType: { in: ['lawyer_representation', 'read_only'] },
+    },
+    include: { user: { select: { name: true, email: true } } },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  return grants.map((g) => ({
+    id: g.id,
+    caseId: g.caseId,
+    userId: g.userId,
+    userName: g.user.name,
+    userEmail: g.user.email,
+    accessType: g.accessType,
+    grantedBy: g.grantedBy,
+    expiresAt: g.expiresAt ? g.expiresAt.toISOString() : null,
+    revokedAt: g.revokedAt ? g.revokedAt.toISOString() : null,
+    createdAt: g.createdAt.toISOString(),
+  }));
+}
+
+export async function grantCaseLawyerAccess(
+  courtId: string,
+  caseId: string,
+  actorId: string,
+  input: GrantLawyerAccessInput,
+  correlationId?: string,
+): Promise<CaseAccessGrantDTO> {
+  const caseRecord = await prisma.case.findFirst({
+    where: { id: caseId, courtId },
+    select: { id: true },
+  });
+  if (!caseRecord) {
+    throw new NotFoundError('Case not found in your court');
+  }
+
+  const lawyer = await prisma.user.findUnique({
+    where: { id: input.lawyerUserId },
+    include: { lawyerProfile: true },
+  });
+  if (
+    !lawyer ||
+    lawyer.status !== 'active' ||
+    lawyer.globalRole !== 'LAWYER' ||
+    lawyer.lawyerProfile?.verificationStatus !== 'approved'
+  ) {
+    throw new BadRequestError('Selected user must be an approved, active Lawyer.');
+  }
+
+  const existingActive = await prisma.caseAccessGrant.findFirst({
+    where: {
+      caseId,
+      userId: input.lawyerUserId,
+      revokedAt: null,
+      accessType: { in: ['lawyer_representation', 'read_only'] },
+    },
+  });
+  if (existingActive) {
+    throw new ConflictError('This lawyer already has an active access grant on this case.');
+  }
+
+  const created = await prisma.$transaction(async (tx) => {
+    const grant = await tx.caseAccessGrant.create({
+      data: {
+        caseId,
+        userId: input.lawyerUserId,
+        accessType: input.accessType,
+        grantedBy: actorId,
+        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+      },
+      include: { user: { select: { name: true, email: true } } },
+    });
+
+    await tx.caseEvent.create({
+      data: {
+        caseId,
+        eventType: 'LAWYER_ACCESS_GRANTED',
+        actorId,
+        visibility: 'internal',
+        detailsJson: {
+          grantId: grant.id,
+          lawyerUserId: input.lawyerUserId,
+          lawyerName: lawyer.name,
+          accessType: input.accessType,
+        },
+      },
+    });
+
+    await recordAudit(
+      {
+        actorId,
+        courtId,
+        action: 'LAWYER_ACCESS_GRANTED',
+        targetType: 'case_access_grant',
+        targetId: grant.id,
+        correlationId,
+        metadata: { caseId, lawyerUserId: input.lawyerUserId },
+      },
+      tx,
+    );
+
+    return grant;
+  });
+
+  return {
+    id: created.id,
+    caseId: created.caseId,
+    userId: created.userId,
+    userName: created.user.name,
+    userEmail: created.user.email,
+    accessType: created.accessType,
+    grantedBy: created.grantedBy,
+    expiresAt: created.expiresAt ? created.expiresAt.toISOString() : null,
+    revokedAt: created.revokedAt ? created.revokedAt.toISOString() : null,
+    createdAt: created.createdAt.toISOString(),
+  };
+}
+
+export async function revokeCaseAccessGrant(
+  courtId: string,
+  caseId: string,
+  grantId: string,
+  actorId: string,
+  correlationId?: string,
+): Promise<CaseAccessGrantDTO> {
+  const existing = await prisma.caseAccessGrant.findFirst({
+    where: { id: grantId, caseId, caseRecord: { courtId } },
+    include: { user: { select: { name: true, email: true } } },
+  });
+  if (!existing) {
+    throw new NotFoundError('Case access grant not found in your court');
+  }
+  if (existing.revokedAt) {
+    throw new ConflictError('Case access grant is already revoked');
+  }
+
+  const revoked = await prisma.$transaction(async (tx) => {
+    const grant = await tx.caseAccessGrant.update({
+      where: { id: grantId },
+      data: { revokedAt: new Date() },
+      include: { user: { select: { name: true, email: true } } },
+    });
+
+    await tx.caseEvent.create({
+      data: {
+        caseId,
+        eventType: 'LAWYER_ACCESS_REVOKED',
+        actorId,
+        visibility: 'internal',
+        detailsJson: { grantId, lawyerUserId: existing.userId, lawyerName: existing.user.name },
+      },
+    });
+
+    await recordAudit(
+      {
+        actorId,
+        courtId,
+        action: 'LAWYER_ACCESS_REVOKED',
+        targetType: 'case_access_grant',
+        targetId: grantId,
+        correlationId,
+        metadata: { caseId, lawyerUserId: existing.userId },
+      },
+      tx,
+    );
+
+    return grant;
+  });
+
+  return {
+    id: revoked.id,
+    caseId: revoked.caseId,
+    userId: revoked.userId,
+    userName: revoked.user.name,
+    userEmail: revoked.user.email,
+    accessType: revoked.accessType,
+    grantedBy: revoked.grantedBy,
+    expiresAt: revoked.expiresAt ? revoked.expiresAt.toISOString() : null,
+    revokedAt: revoked.revokedAt ? revoked.revokedAt.toISOString() : null,
+    createdAt: revoked.createdAt.toISOString(),
+  };
 }

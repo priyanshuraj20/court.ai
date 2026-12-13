@@ -5,9 +5,12 @@ import type {
   CreateCourtRequestDTO,
   CreateInvitationRequestDTO,
   CreateInvitationResponseDTO,
+  LawyerProfileDTO,
+  LawyerVerificationStatus,
   PaginationMeta,
   SuperAdminDashboardDTO,
   UpdateCourtRequestDTO,
+  VerifyLawyerRequestDTO,
 } from '@court-ai/shared-types';
 import { apiRequest } from '../../lib/api-client';
 
@@ -110,4 +113,31 @@ export async function fetchAuditLogs(params: {
 
   const res = await apiRequest<AuditLogDTO[]>(`/admin/audit-logs?${qs.toString()}`);
   return { data: res.data, meta: res.meta! };
+}
+
+export async function fetchLawyers(params: {
+  page: number;
+  pageSize: number;
+  status?: LawyerVerificationStatus | '';
+  search?: string;
+}): Promise<{ data: LawyerProfileDTO[]; meta: PaginationMeta }> {
+  const qs = new URLSearchParams({
+    page: String(params.page),
+    pageSize: String(params.pageSize),
+  });
+  if (params.status) qs.set('status', params.status);
+  if (params.search?.trim()) qs.set('search', params.search.trim());
+  const res = await apiRequest<LawyerProfileDTO[]>(`/admin/lawyers?${qs.toString()}`);
+  return { data: res.data, meta: res.meta! };
+}
+
+export async function verifyLawyer(
+  id: string,
+  payload: VerifyLawyerRequestDTO,
+): Promise<LawyerProfileDTO> {
+  const res = await apiRequest<LawyerProfileDTO>(`/admin/lawyers/${id}/verify`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+  return res.data;
 }

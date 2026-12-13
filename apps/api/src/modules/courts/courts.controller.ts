@@ -3,6 +3,7 @@ import type {
   CreateCourtInput,
   CreateInvitationInput,
   UpdateCourtInput,
+  VerifyLawyerInput,
 } from './courts.schemas.js';
 import * as courtsService from './courts.service.js';
 import * as invitationsService from './invitations.service.js';
@@ -135,6 +136,43 @@ export async function revokeInvitationHandler(
       req.correlationId,
     );
     res.json({ data: invitation });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function listLawyersHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const query = req.query as unknown as {
+      page: number;
+      pageSize: number;
+      status?: 'pending' | 'approved' | 'rejected';
+      search?: string;
+    };
+    const { items, meta } = await courtsService.listLawyers(query);
+    res.json({ data: items, meta });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function verifyLawyerHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const data = await courtsService.verifyLawyer(
+      String(req.params.id),
+      req.body as VerifyLawyerInput,
+      req.auth!.id,
+      req.correlationId,
+    );
+    res.json({ data });
   } catch (err) {
     next(err);
   }

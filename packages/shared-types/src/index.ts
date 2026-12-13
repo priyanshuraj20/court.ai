@@ -476,7 +476,7 @@ export interface SummaryDTO {
   sourceType: SummarySourceType;
   sourceId: string;
   caseId: string | null;
-  courtId: string;
+  courtId: string | null;
   language: LanguageCode;
   originalContent: SummaryContentDTO;
   editedContent: SummaryContentDTO | null;
@@ -545,4 +545,86 @@ export interface CaseAiCompareResponseDTO {
   model: string;
   isAiGenerated: true;
   isDemoData: boolean;
+}
+
+export type LawyerVerificationStatus = 'pending' | 'approved' | 'rejected';
+
+export interface LawyerProfileDTO {
+  id: string;
+  userId: string;
+  name: string;
+  email: string;
+  enrolmentNumber: string;
+  verificationStatus: LawyerVerificationStatus;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  rejectionReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LawyerRegisterRequestDTO {
+  name: string;
+  email: string;
+  password: string;
+  enrolmentNumber: string;
+}
+
+export interface VerifyLawyerRequestDTO {
+  verificationStatus: 'approved' | 'rejected';
+  rejectionReason?: string;
+}
+
+export interface CaseAccessGrantDTO {
+  id: string;
+  caseId: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  accessType: 'judge_assignment' | 'lawyer_representation' | 'read_only';
+  grantedBy: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
+export interface GrantLawyerAccessRequestDTO {
+  lawyerUserId: string;
+  accessType?: 'lawyer_representation' | 'read_only';
+  expiresAt?: string;
+}
+
+export interface LawyerDashboardDTO {
+  verificationStatus: LawyerVerificationStatus;
+  enrolmentNumber: string;
+  rejectionReason: string | null;
+  counts: {
+    grantedCases: number;
+    privateDocuments: number;
+    readyDocuments: number;
+  };
+  recentCases: CaseDTO[];
+  recentDocuments: DocumentDTO[];
+}
+
+export interface DocumentSummaryResponseDTO {
+  documentId: string;
+  documentTitle: string;
+  summary: string;
+  keyPoints: string[];
+  citations: CitationDTO[];
+  model: string;
+  isAiGenerated: true;
+}
+
+export interface DocumentExtractResponseDTO {
+  documentId: string;
+  documentTitle: string;
+  parties: string[];
+  keyDates: string[];
+  reliefSought: string[];
+  keyClauses: string[];
+  citations: CitationDTO[];
+  model: string;
+  isAiGenerated: true;
 }

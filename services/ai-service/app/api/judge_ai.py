@@ -1,11 +1,16 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from ..core.auth import require_internal_token
 from ..pipelines.doc_compare import run_document_comparison
+from ..pipelines.document_ai import run_document_extraction, run_document_summary
 from ..pipelines.rag_qa import run_rag_qa
 from ..pipelines.transcript_summary import run_transcript_summary
 from ..schemas.contracts import (
     DocumentCompareRequest,
     DocumentCompareResponse,
+    DocumentExtractRequest,
+    DocumentExtractResponse,
+    DocumentSummaryRequest,
+    DocumentSummaryResponse,
     RagQaRequest,
     RagQaResponse,
     TranscriptSummaryRequest,
@@ -51,4 +56,30 @@ def summarize_transcript(payload: TranscriptSummaryRequest) -> TranscriptSummary
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=f"Transcript summarization failed: {exc}",
+        ) from exc
+
+
+@router.post("/summaries/document", response_model=DocumentSummaryResponse)
+def summarize_document(payload: DocumentSummaryRequest) -> DocumentSummaryResponse:
+    try:
+        return run_document_summary(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Document summarization failed: {exc}",
+        ) from exc
+
+
+@router.post("/documents/extract", response_model=DocumentExtractResponse)
+def extract_document(payload: DocumentExtractRequest) -> DocumentExtractResponse:
+    try:
+        return run_document_extraction(payload)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"Document extraction failed: {exc}",
         ) from exc
