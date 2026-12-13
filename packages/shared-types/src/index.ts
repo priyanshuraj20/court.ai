@@ -141,3 +141,71 @@ export interface SuperAdminDashboardDTO {
   recentCourts: CourtDTO[];
   recentAuditLogs: AuditLogDTO[];
 }
+
+export type LicenseRole = 'JUDGE' | 'COURT_STAFF';
+export type LicenseStatus = 'pending' | 'accepted' | 'expired' | 'revoked';
+
+export interface LicenseDTO {
+  id: string;
+  courtId: string;
+  courtName: string;
+  role: LicenseRole;
+  intendedEmail: string;
+  status: LicenseStatus;
+  expiresAt: string;
+  usedAt: string | null;
+  revokedAt: string | null;
+  redeemedByUserId: string | null;
+  createdAt: string;
+}
+
+export interface CreateLicenseRequestDTO {
+  role: LicenseRole;
+  intendedEmail: string;
+  expiresInHours?: number;
+}
+
+export interface CreateLicenseResponseDTO {
+  license: LicenseDTO;
+  /** Displayed once in creator UI modal; normalized/hashed at rest and never logged. */
+  oneTimeKey: string;
+  registerUrl: string;
+}
+
+export interface RegisterWithLicenseRequestDTO {
+  name: string;
+  email: string;
+  password: string;
+  licenseKey: string;
+}
+
+export interface CourtUserDTO {
+  id: string;
+  name: string;
+  email: string;
+  role: LicenseRole;
+  status: EntityStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CourtAdminDashboardDTO {
+  court: {
+    id: string;
+    name: string;
+    code: string;
+    location: string;
+    status: EntityStatus;
+  };
+  counts: {
+    totalJudges: number;
+    activeJudges: number;
+    totalStaff: number;
+    activeStaff: number;
+    activeUsers: number;
+    inactiveUsers: number;
+    pendingLicenses: number;
+    expiredLicenses: number;
+  };
+  recentAuditLogs: AuditLogDTO[];
+}

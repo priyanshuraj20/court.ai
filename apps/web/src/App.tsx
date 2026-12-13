@@ -5,6 +5,12 @@ import { LoadingSkeleton } from './components/FeedbackStates';
 import { AcceptInvitationPage } from './features/auth/AcceptInvitationPage';
 import { ForbiddenPage, PortalPendingPage } from './features/auth/ForbiddenPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { RegisterLicensePage } from './features/auth/RegisterLicensePage';
+import { CourtAdminDashboardPage } from './features/court-admin/CourtAdminDashboardPage';
+import { CourtAdminLayout } from './features/court-admin/CourtAdminLayout';
+import { CourtAuditLogsPage } from './features/court-admin/CourtAuditLogsPage';
+import { CourtUsersPage } from './features/court-admin/CourtUsersPage';
+import { LicensesPage } from './features/court-admin/LicensesPage';
 import { LandingPage } from './features/landing/LandingPage';
 import { AuditLogsPage } from './features/super-admin/AuditLogsPage';
 import { CourtsPage } from './features/super-admin/CourtsPage';
@@ -47,6 +53,7 @@ export function App() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
+            <Route path="/register/license" element={<RegisterLicensePage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />
             <Route path="/portal-pending" element={<PortalPendingPage />} />
 
@@ -62,6 +69,21 @@ export function App() {
               <Route path="courts" element={<CourtsPage />} />
               <Route path="invitations" element={<InvitationsPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />
+            </Route>
+
+            <Route
+              path="/court-admin"
+              element={
+                <RoleGuard allowed={['COURT_ADMIN']}>
+                  <CourtAdminLayout />
+                </RoleGuard>
+              }
+            >
+              <Route path="dashboard" element={<CourtAdminDashboardPage />} />
+              <Route path="judges" element={<CourtUsersPage role="JUDGE" />} />
+              <Route path="staff" element={<CourtUsersPage role="COURT_STAFF" />} />
+              <Route path="licenses" element={<LicensesPage />} />
+              <Route path="audit-logs" element={<CourtAuditLogsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

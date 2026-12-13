@@ -7,12 +7,17 @@ import {
   generateRandomToken,
   hashPassword,
   hashToken,
+  normalizeLicenseKey,
   signAccessToken,
   verifyPassword,
 } from '../../utils/crypto.js';
 import { BadRequestError, ConflictError, ForbiddenError, UnauthorizedError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
-import type { AcceptInvitationInput, LoginInput } from './auth.schemas.js';
+import type {
+  AcceptInvitationInput,
+  LoginInput,
+  RegisterWithLicenseInput,
+} from './auth.schemas.js';
 
 export interface AuthSessionWithRefresh {
   session: AuthSessionDTO;
@@ -254,6 +259,94 @@ export async function acceptCourtAdminInvitation(
         targetId: invite.id,
         correlationId,
         metadata: { email: normalizedEmail },
+      },
+      tx,
+    );
+
+    return user.id;
+  });
+
+  const authUser = await resolveAuthUser(createdUserId);
+  if (!authUser) {
+    throw new ForbiddenError('Created user could not be resolved');
+  }
+  return issueSession(authUser);
+}
+
+export async function registerWithLicense(
+  input: RegisterWithLicenseInput,
+  correlationId?: string,
+): Promise<AuthSessionWithRefresh> {
+  const keyHash = hashToken(normalizeLicenseKey(input.licenseKey));
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const passwordHash = await hashPassword(input.password);
+
+  const createdUserId = await prisma.$transaction(async (tx) => {
+    const consumed = await tx.$queryRaw<
+      Array<{ id: string; court_id: string; role: 'JUDGE' | 'COURT_STAFF'; intended_email: string }>
+    >`
+      UPDATE "licenses" l
+      SET "used_at" = NOW()
+      FROM "courts" c
+      WHERE l."court_id" = c."id"
+        AND l."key_hash" = ${keyHash}
+        AND l."used_at" IS NULL
+        AND l."revoked_at" IS NULL
+        AND l."expires_at" > NOW()
+        AND LOWER(l."intended_email") = ${normalizedEmail}
+        AND l."role" IN ('JUDGE', 'COURT_STAFF')
+        AND c."status" = 'active'
+      RETURNING l."id", l."court_id", l."role"::text AS "role", l."intended_email"
+    `;
+
+    const license = consumed[0];
+    if (!license) {
+      throw new BadRequestError(
+        'License key is invalid, expired, revoked, already used, or does not match your email.',
+      );
+    }
+
+    const existingUser = await tx.user.findFirst({
+      where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    const user = await tx.user.create({
+      data: {
+        name: input.name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        globalRole: 'NONE',
+        status: 'active',
+      },
+    });
+
+    await tx.userCourtRole.create({
+      data: {
+        userId: user.id,
+        courtId: license.court_id,
+        role: license.role,
+        status: 'active',
+      },
+    });
+
+    await tx.license.update({
+      where: { id: license.id },
+      data: { redeemedByUserId: user.id },
+    });
+
+    await recordAudit(
+      {
+        actorId: user.id,
+        courtId: license.court_id,
+        action: 'LICENSE_REDEEMED',
+        targetType: 'license',
+        targetId: license.id,
+        correlationId,
+        metadata: { role: license.role, email: normalizedEmail },
       },
       tx,
     );

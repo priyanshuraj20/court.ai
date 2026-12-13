@@ -9,6 +9,7 @@ import { correlationIdMiddleware } from './middleware/correlation-id.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { adminAuditRouter } from './modules/audit/audit.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { courtAdminRouter } from './modules/court-admin/court-admin.routes.js';
 import { superAdminRouter } from './modules/courts/courts.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
@@ -43,6 +44,7 @@ export function createApp(): express.Express {
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/admin', superAdminRouter);
   app.use('/api/v1/admin/audit-logs', adminAuditRouter);
+  app.use('/api/v1/court-admin', courtAdminRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));

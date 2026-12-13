@@ -32,13 +32,17 @@ export function AcceptInvitationPage() {
 
     setIsSubmitting(true);
     try {
-      await acceptInvitation({
+      const user = await acceptInvitation({
         token: token.trim(),
         name: name.trim(),
         email: email.trim(),
         password,
       });
-      navigate('/portal-pending', { replace: true });
+      if (user.role === 'COURT_ADMIN') {
+        navigate('/court-admin/dashboard', { replace: true });
+      } else {
+        navigate('/portal-pending', { replace: true });
+      }
     } catch (err) {
       if (err instanceof ApiClientError) {
         const mapped: Record<string, string> = {};

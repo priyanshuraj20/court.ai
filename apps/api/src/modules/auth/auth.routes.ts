@@ -8,8 +8,13 @@ import {
   logoutHandler,
   meHandler,
   refreshHandler,
+  registerWithLicenseHandler,
 } from './auth.controller.js';
-import { acceptInvitationSchema, loginSchema } from './auth.schemas.js';
+import {
+  acceptInvitationSchema,
+  loginSchema,
+  registerWithLicenseSchema,
+} from './auth.schemas.js';
 
 export const authRouter = Router();
 
@@ -22,4 +27,10 @@ authRouter.post(
   authRateLimiter,
   validate(acceptInvitationSchema),
   acceptInvitationHandler,
+);
+authRouter.post(
+  '/register/license',
+  authRateLimiter,
+  validate(registerWithLicenseSchema),
+  registerWithLicenseHandler,
 );

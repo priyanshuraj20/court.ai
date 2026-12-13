@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { getEnv, resetEnvCache } from '../../src/config/env.js';
 import {
+  generateLicenseKey,
   generateRandomToken,
   hashPassword,
   hashToken,
+  normalizeLicenseKey,
   signAccessToken,
   verifyAccessToken,
   verifyPassword,
@@ -49,5 +51,14 @@ describe('Crypto & Env utilities', () => {
     expect(() => getEnv()).toThrow(/Invalid environment configuration/);
     process.env.ACCESS_TOKEN_SECRET = prev;
     resetEnvCache();
+  });
+
+  it('generates 16-char XXXX-XXXX-XXXX-XXXX license keys without ambiguous chars and normalizes input', () => {
+    const k1 = generateLicenseKey();
+    const k2 = generateLicenseKey();
+    expect(k1).toMatch(/^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+    expect(k1).not.toBe(k2);
+    expect(normalizeLicenseKey(`  ${k1.toLowerCase()}  `)).toBe(k1.replace(/-/g, ''));
+    expect(normalizeLicenseKey('ab cd-ef23-gh45-jk67')).toBe('ABCDEF23GH45JK67');
   });
 });

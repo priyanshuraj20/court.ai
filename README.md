@@ -7,7 +7,8 @@ COURT AI is a role-based judicial workflow and legal-information platform protot
 ## Current Milestone Status
 
 - **Milestone 1 (Foundation + Super Admin):** Implemented (`SA-01` to `SA-04`).
-- **Upcoming Milestones:** Court Admin (`CA-*`) → Court Staff (`CS-*`) → Judge (`J-*`) → Lawyer (`L-*`) → Citizen (`C-*`).
+- **Milestone 2 (Court Admin):** Implemented (`CA-01` to `CA-04`). See [docs/api/court-admin.md](docs/api/court-admin.md).
+- **Upcoming Milestones:** Court Staff (`CS-*`) → Judge (`J-*`) → Lawyer (`L-*`) → Citizen (`C-*`).
 
 ## Local Setup
 

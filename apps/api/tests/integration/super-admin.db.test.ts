@@ -18,6 +18,7 @@ describe.skipIf(!hasLiveDb)('Super Admin & Auth PostgreSQL Integration', () => {
     app = createApp();
     await prisma.$connect();
     await prisma.auditLog.deleteMany();
+    await prisma.license.deleteMany();
     await prisma.courtInvitation.deleteMany();
     await prisma.userCourtRole.deleteMany();
     await prisma.refreshToken.deleteMany();

@@ -30,6 +30,8 @@ export function LoginPage() {
       const user = await login({ email: email.trim(), password });
       if (user.role === 'SUPER_ADMIN') {
         navigate('/super-admin/dashboard', { replace: true });
+      } else if (user.role === 'COURT_ADMIN') {
+        navigate('/court-admin/dashboard', { replace: true });
       } else {
         navigate('/portal-pending', { replace: true });
       }
@@ -54,12 +56,20 @@ export function LoginPage() {
       title="Sign in"
       subtitle="Welcome to COURT AI. Enter your credentials to access your workspace."
       footer={
-        <p>
-          Have a Court Admin invitation?{' '}
-          <Link to="/accept-invitation" className="font-medium text-blue-600 hover:underline">
-            Accept invitation
-          </Link>
-        </p>
+        <div className="space-y-1.5">
+          <p>
+            Have a Court Admin invitation?{' '}
+            <Link to="/accept-invitation" className="font-medium text-blue-600 hover:underline">
+              Accept invitation
+            </Link>
+          </p>
+          <p>
+            Have a Judge or Court Staff license key?{' '}
+            <Link to="/register/license" className="font-medium text-blue-600 hover:underline">
+              Register with license key
+            </Link>
+          </p>
+        </div>
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>

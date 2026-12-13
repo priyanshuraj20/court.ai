@@ -5,6 +5,7 @@ import type {
   AuthSessionDTO,
   AuthUserDTO,
   LoginRequestDTO,
+  RegisterWithLicenseRequestDTO,
 } from '@court-ai/shared-types';
 import {
   apiRequest,
@@ -18,6 +19,7 @@ interface AuthContextValue {
   isInitializing: boolean;
   login: (payload: LoginRequestDTO) => Promise<AuthUserDTO>;
   acceptInvitation: (payload: AcceptInvitationRequestDTO) => Promise<AuthUserDTO>;
+  registerWithLicense: (payload: RegisterWithLicenseRequestDTO) => Promise<AuthUserDTO>;
   logout: () => Promise<void>;
 }
 
@@ -78,6 +80,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const registerWithLicense = useCallback(
+    async (payload: RegisterWithLicenseRequestDTO): Promise<AuthUserDTO> => {
+      const res = await apiRequest<AuthSessionDTO>('/auth/register/license', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        skipAuthRefresh: true,
+      });
+      setAccessToken(res.data.accessToken);
+      setUser(res.data.user);
+      return res.data.user;
+    },
+    [],
+  );
+
   const logout = useCallback(async () => {
     try {
       await apiRequest('/auth/logout', { method: 'POST', skipAuthRefresh: true });
@@ -91,7 +107,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   return (
-    <AuthContext.Provider value={{ user, isInitializing, login, acceptInvitation, logout }}>
+    <AuthContext.Provider
+      value={{ user, isInitializing, login, acceptInvitation, registerWithLicense, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );

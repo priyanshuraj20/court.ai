@@ -26,6 +26,21 @@ export function generateRandomToken(byteLength = 32): string {
   return crypto.randomBytes(byteLength).toString('base64url');
 }
 
+const LICENSE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+/** Generates a 16-character unambiguous uppercase alphanumeric key formatted as XXXX-XXXX-XXXX-XXXX. */
+export function generateLicenseKey(): string {
+  let raw = '';
+  for (let i = 0; i < 16; i += 1) {
+    raw += LICENSE_ALPHABET[crypto.randomInt(0, LICENSE_ALPHABET.length)]!;
+  }
+  return `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12, 16)}`;
+}
+
+export function normalizeLicenseKey(rawKey: string): string {
+  return rawKey.replace(/[\s-]+/g, '').toUpperCase();
+}
+
 export function hashToken(rawToken: string): string {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }

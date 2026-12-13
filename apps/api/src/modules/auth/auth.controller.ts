@@ -1,6 +1,10 @@
 import type { NextFunction, Request, Response } from 'express';
 import { getEnv } from '../../config/env.js';
-import type { AcceptInvitationInput, LoginInput } from './auth.schemas.js';
+import type {
+  AcceptInvitationInput,
+  LoginInput,
+  RegisterWithLicenseInput,
+} from './auth.schemas.js';
 import * as authService from './auth.service.js';
 
 const REFRESH_COOKIE_NAME = 'courtai_refresh';
@@ -65,6 +69,23 @@ export async function acceptInvitationHandler(
   try {
     const result = await authService.acceptCourtAdminInvitation(
       req.body as AcceptInvitationInput,
+      req.correlationId,
+    );
+    setRefreshCookie(res, result.refreshToken);
+    res.status(201).json({ data: result.session });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function registerWithLicenseHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const result = await authService.registerWithLicense(
+      req.body as RegisterWithLicenseInput,
       req.correlationId,
     );
     setRefreshCookie(res, result.refreshToken);

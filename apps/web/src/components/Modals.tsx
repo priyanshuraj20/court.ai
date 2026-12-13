@@ -93,6 +93,8 @@ export function OneTimeSecretModal({
   warning,
   token,
   shareUrl,
+  linkLabel = 'Invitation Link',
+  tokenLabel = 'Raw One-Time Token',
   onClose,
 }: {
   open: boolean;
@@ -100,6 +102,8 @@ export function OneTimeSecretModal({
   warning: string;
   token: string;
   shareUrl: string;
+  linkLabel?: string;
+  tokenLabel?: string;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState<'token' | 'url' | null>(null);
@@ -118,7 +122,7 @@ export function OneTimeSecretModal({
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-slate-600">Invitation Link</span>
+          <span className="text-xs font-medium text-slate-600">{linkLabel}</span>
           <div className="flex items-center gap-2">
             <input
               readOnly
@@ -137,7 +141,7 @@ export function OneTimeSecretModal({
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-slate-600">Raw One-Time Token</span>
+          <span className="text-xs font-medium text-slate-600">{tokenLabel}</span>
           <div className="flex items-center gap-2">
             <input
               readOnly

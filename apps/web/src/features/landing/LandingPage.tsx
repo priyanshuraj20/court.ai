@@ -111,7 +111,13 @@ export function LandingPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const workspaceHref =
-    user?.role === 'SUPER_ADMIN' ? '/super-admin/dashboard' : user ? '/portal-pending' : '/login';
+    user?.role === 'SUPER_ADMIN'
+      ? '/super-admin/dashboard'
+      : user?.role === 'COURT_ADMIN'
+        ? '/court-admin/dashboard'
+        : user
+          ? '/portal-pending'
+          : '/login';
 
   return (
     <div id="top" className="min-h-screen bg-black text-white">

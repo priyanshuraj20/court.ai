@@ -45,6 +45,8 @@ model User {
   userCourtRoles      UserCourtRole[]
   createdInvitations  CourtInvitation[] @relation("InvitationCreator")
   acceptedInvitations CourtInvitation[] @relation("InvitationAcceptor")
+  createdLicenses     License[]         @relation("LicenseCreator")
+  redeemedLicenses    License[]         @relation("LicenseRedeemer")
   auditLogs           AuditLog[]        @relation("AuditActor")
 
   @@map("users")
@@ -80,6 +82,7 @@ model Court {
 
   userCourtRoles UserCourtRole[]
   invitations    CourtInvitation[]
+  licenses       License[]
   auditLogs      AuditLog[]
 
   @@index([status])
@@ -122,6 +125,29 @@ model CourtInvitation {
   @@index([courtId, email])
   @@index([expiresAt])
   @@map("court_invitations")
+}
+
+model License {
+  id               String    @id @default(uuid()) @db.Uuid
+  keyHash          String    @unique @map("key_hash") @db.VarChar(128)
+  courtId          String    @map("court_id") @db.Uuid
+  role             CourtRole
+  intendedEmail    String    @map("intended_email") @db.VarChar(255)
+  expiresAt        DateTime  @map("expires_at")
+  usedAt           DateTime? @map("used_at")
+  revokedAt        DateTime? @map("revoked_at")
+  redeemedByUserId String?   @map("redeemed_by_user_id") @db.Uuid
+  createdBy        String    @map("created_by") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  court      Court @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  creator    User  @relation("LicenseCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  redeemedBy User? @relation("LicenseRedeemer", fields: [redeemedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([courtId, role])
+  @@index([courtId, intendedEmail])
+  @@index([expiresAt])
+  @@map("licenses")
 }
 
 model AuditLog {
