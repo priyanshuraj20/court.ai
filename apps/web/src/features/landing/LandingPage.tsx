@@ -150,6 +150,44 @@ const SAFETY_PILLARS = [
   },
 ];
 
+const FIVE_PROBLEMS = [
+  {
+    num: '01',
+    title: 'Fragmented case records',
+    problem:
+      'Case details, filings, hearing dates and status updates often sit across separate records. Finding the complete history of a case requires repeated searches and manual coordination.',
+    solution: 'Centralised case registry, case timelines and hearing management.',
+  },
+  {
+    num: '02',
+    title: 'Paper-heavy documentation',
+    problem:
+      'Scanned PDFs and lengthy legal documents make it difficult to locate relevant information. Important details remain buried until documents are manually reviewed or processed.',
+    solution: 'Document extraction, OCR support and searchable document intelligence.',
+  },
+  {
+    num: '03',
+    title: 'Inaccessible hearing records',
+    problem:
+      'Audio recordings and spoken submissions are difficult to review, search and reference without a reliable transcript.',
+    solution: 'Timestamped audio transcription, editable transcripts and human review.',
+  },
+  {
+    num: '04',
+    title: 'Disconnected court workflows',
+    problem:
+      'Case registration, Judge assignment, hearing scheduling and document processing require coordination across multiple activities. Poorly connected workflows create delays and repeated administrative work.',
+    solution: 'Connected case, hearing and document workflows with role-based access.',
+  },
+  {
+    num: '05',
+    title: 'Limited citizen visibility',
+    problem:
+      'Citizens often struggle to locate case progress information or understand formal case updates written in complex legal language.',
+    solution: 'Public-safe case information and accessible explanations.',
+  },
+];
+
 const STAIRCASE_OFFSETS = ['md:mt-24', 'md:mt-16', 'md:mt-10', 'md:mt-4', 'md:mt-0'];
 
 export function LandingPage() {
@@ -266,20 +304,20 @@ export function LandingPage() {
           />
         </div>
 
-        <div className="relative mx-auto max-w-[1100px] px-6 text-center space-y-8">
+        <div className="relative mx-auto max-w-[1060px] px-6 text-center space-y-7">
           <h1
-            className="heading-editorial text-[clamp(42px,6.5vw,88px)] leading-[1.04] text-[var(--text)]"
+            className="heading-editorial text-[clamp(38px,5.8vw,78px)] leading-[1.06] text-[var(--text)]"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
-            Case records, hearings and legal documents. One connected workspace.
+            Case records, documents and hearings. All connected.
           </h1>
 
           <p
-            className="mx-auto max-w-2xl text-base sm:text-lg text-[var(--text)] leading-relaxed"
+            className="mx-auto max-w-2xl text-lg sm:text-xl text-[var(--text)] leading-relaxed"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
             COURT AI brings case management, document intelligence, hearing transcripts and
-            accessible case updates together — with controlled access and human oversight.
+            accessible case information together — with controlled access and human oversight.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -303,9 +341,9 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2. THE PROBLEM (warm black editorial split) */}
-      <section id="problem" className="bg-[var(--bg)] text-[var(--text)] pt-28 pb-16 border-t border-[var(--border)]">
-        <div className="mx-auto max-w-[1320px] px-6">
+      {/* 2. THE PROBLEM (warm black editorial split + 5 distinct challenges) */}
+      <section id="problem" className="bg-[var(--bg)] text-[var(--text)] pt-28 pb-20 border-t border-[var(--border)]">
+        <div className="mx-auto max-w-[1320px] px-6 space-y-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4">
               <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
@@ -314,10 +352,16 @@ export function LandingPage() {
               </span>
             </div>
 
-            <div className="lg:col-span-8 space-y-8">
-              <h2 className="heading-editorial text-[clamp(36px,5vw,68px)] leading-[1.06] text-[var(--text)]">
-                Court information is fragmented. Every disconnected step adds more work.
+            <div className="lg:col-span-8 space-y-6">
+              <h2 className="heading-editorial text-[clamp(34px,4.8vw,64px)] leading-[1.06] text-[var(--text)]">
+                Five challenges that make court workflows harder.
               </h2>
+
+              <p className="max-w-2xl text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
+                From managing case records to understanding hearing proceedings, disconnected
+                information creates unnecessary work for court staff, legal professionals and
+                citizens.
+              </p>
 
               <a
                 href="#how-it-works"
@@ -325,20 +369,34 @@ export function LandingPage() {
               >
                 See how it works
               </a>
-
-              <div className="border-t border-[var(--border)] pt-8 space-y-5 max-w-2xl text-base text-[var(--text-muted)] leading-relaxed">
-                <p>
-                  Daily court workflows span case registration, physical bundles, scanned PDFs,
-                  hearing audio, schedules and status updates. When these records live in
-                  disconnected tools, manual coordination replaces structured case tracking.
-                </p>
-                <p>
-                  Staff repeat data entry, scanned orders require manual page-by-page checks,
-                  hearing records remain hard to search, and citizens are left without clear
-                  visibility into case progress.
-                </p>
-              </div>
             </div>
+          </div>
+
+          <div className="border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
+            {FIVE_PROBLEMS.map((item) => (
+              <div
+                key={item.num}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-7 sm:p-8 border-l-2 border-l-[var(--accent)] items-start"
+              >
+                <div className="lg:col-span-4 flex items-baseline gap-4">
+                  <span className="font-mono text-xs tracking-widest text-[var(--accent)] shrink-0">
+                    {item.num}
+                  </span>
+                  <h3 className="heading-editorial text-2xl text-[var(--text)]">{item.title}</h3>
+                </div>
+
+                <p className="lg:col-span-4 text-sm text-[var(--text-muted)] leading-relaxed">
+                  {item.problem}
+                </p>
+
+                <div className="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-6 space-y-1.5">
+                  <span className="block font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
+                    How COURT AI helps
+                  </span>
+                  <p className="text-sm text-[var(--text)] leading-relaxed">{item.solution}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>

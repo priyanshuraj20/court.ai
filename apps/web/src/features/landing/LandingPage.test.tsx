@@ -19,14 +19,16 @@ describe('LandingPage', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /case records, hearings and legal documents\. one connected workspace\./i,
+        name: /case records, documents and hearings\. all connected\./i,
       }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: /court information is fragmented\. every disconnected step adds more work\./i,
+        name: /five challenges that make court workflows harder\./i,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByText('Fragmented case records')).toBeInTheDocument();
+    expect(screen.getByText('Limited citizen visibility')).toBeInTheDocument();
     expect(screen.getByText('Hearing records are hard to search.')).toBeInTheDocument();
     expect(screen.getByText('Register the case.')).toBeInTheDocument();
     expect(screen.getByText('Role-based workspaces')).toBeInTheDocument();
