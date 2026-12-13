@@ -3,7 +3,7 @@ import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
-import { getEnv } from './config/env.js';
+import { getCorsOrigins, getEnv } from './config/env.js';
 import { logger } from './config/logger.js';
 import { correlationIdMiddleware } from './middleware/correlation-id.js';
 import { errorHandler } from './middleware/error-handler.js';
@@ -33,7 +33,7 @@ export function createApp(): express.Express {
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CORS_ORIGIN,
+      origin: getCorsOrigins(),
       credentials: true,
     }),
   );

@@ -26,6 +26,9 @@ export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData>
     },
   );
 
+  worker.on('error', (err) => {
+    logger.error({ queue: DOCUMENT_INGESTION_QUEUE, err }, 'Document ingestion worker error');
+  });
   worker.on('failed', (job, err) => {
     logger.error(
       { jobId: job?.id, documentId: job?.data?.documentId, err },
@@ -48,6 +51,9 @@ export function startAudioTranscriptionWorker(): Worker<AudioTranscriptionJobDat
     },
   );
 
+  worker.on('error', (err) => {
+    logger.error({ queue: AUDIO_TRANSCRIPTION_QUEUE, err }, 'Audio transcription worker error');
+  });
   worker.on('failed', (job, err) => {
     logger.error(
       { jobId: job?.id, transcriptId: job?.data?.transcriptId, err },
@@ -70,6 +76,9 @@ export function startEmailDeliveryWorker(): Worker<EmailDeliveryJobData> {
     },
   );
 
+  worker.on('error', (err) => {
+    logger.error({ queue: EMAIL_DELIVERY_QUEUE, err }, 'Email delivery worker error');
+  });
   worker.on('failed', (job, err) => {
     logger.error(
       { jobId: job?.id, recipientRole: job?.data?.recipientRole, err },

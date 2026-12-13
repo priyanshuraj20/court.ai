@@ -4,12 +4,18 @@ import { DataTable, type ColumnDef } from '../../components/DataTable';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '../../components/FeedbackStates';
 import { StatusBadge } from '../../components/StatusBadge';
 import type { AuditLogDTO, CourtDTO } from '@court-ai/shared-types';
-import { fetchSuperAdminDashboard } from './api';
+import { fetchSuperAdminDashboard, fetchSystemDiagnostics } from './api';
 
 export function SuperAdminDashboardPage() {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['super-admin', 'dashboard'],
     queryFn: fetchSuperAdminDashboard,
+  });
+
+  const diagQuery = useQuery({
+    queryKey: ['super-admin', 'diagnostics'],
+    queryFn: fetchSystemDiagnostics,
+    staleTime: 30_000,
   });
 
   if (isLoading) {
@@ -135,6 +141,70 @@ export function SuperAdminDashboardPage() {
           <EmptyState title="No audit events yet" description="Administrative actions will appear here." />
         ) : (
           <DataTable columns={auditColumns} items={data.recentAuditLogs} getKey={(a) => a.id} />
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="heading-editorial text-lg text-[#111111]">System Diagnostics</h2>
+          <button
+            type="button"
+            onClick={() => void diagQuery.refetch()}
+            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
+          >
+            Refresh health
+          </button>
+        </div>
+        {diagQuery.isLoading ? (
+          <LoadingSkeleton rows={2} />
+        ) : diagQuery.isError || !diagQuery.data ? (
+          <ErrorBanner message="Unable to load infrastructure diagnostics." />
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">PostgreSQL</p>
+              <div className="mt-2 flex items-center justify-between">
+                <StatusBadge status={diagQuery.data.postgres.status === 'ok' ? 'active' : 'inactive'} />
+                <span className="text-xs tabular-nums text-slate-600">
+                  {diagQuery.data.postgres.latencyMs !== null ? `${diagQuery.data.postgres.latencyMs} ms` : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Redis & Queues</p>
+              <div className="mt-2 flex items-center justify-between">
+                <StatusBadge status={diagQuery.data.redis.status === 'ok' ? 'active' : 'inactive'} />
+                <span className="text-xs tabular-nums text-slate-600">
+                  {diagQuery.data.queues
+                    ? `${Object.values(diagQuery.data.queues).reduce((s, q) => s + q.failed, 0)} failed`
+                    : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Storage ({diagQuery.data.storage.provider})
+              </p>
+              <div className="mt-2">
+                <StatusBadge status={diagQuery.data.storage.status === 'ok' ? 'active' : 'inactive'} />
+              </div>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">FastAPI AI</p>
+              <div className="mt-2 flex items-center justify-between">
+                <StatusBadge status={diagQuery.data.aiService.status === 'ok' ? 'active' : 'inactive'} />
+                <span className="text-xs tabular-nums text-slate-600">
+                  {diagQuery.data.aiService.latencyMs !== null ? `${diagQuery.data.aiService.latencyMs} ms` : '—'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-xl border border-black/10 bg-white p-4">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Email SMTP</p>
+              <div className="mt-2">
+                <StatusBadge status={diagQuery.data.email.enabled ? 'active' : 'inactive'} />
+              </div>
+            </div>
+          </div>
         )}
       </section>
     </div>

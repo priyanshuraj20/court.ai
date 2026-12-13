@@ -72,3 +72,10 @@ export function getEnv(): AppEnv {
 export function resetEnvCache(): void {
   cachedEnv = null;
 }
+
+export function getCorsOrigins(): string[] {
+  return getEnv()
+    .CORS_ORIGIN.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}

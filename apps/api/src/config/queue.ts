@@ -1,6 +1,7 @@
 import { Queue } from 'bullmq';
 import type { ConnectionOptions } from 'bullmq';
 import { getEnv } from './env.js';
+import { logger } from './logger.js';
 
 export interface DocumentIngestionJobData {
   documentId: string;
@@ -46,6 +47,8 @@ export function parseRedisConnectionOptions(redisUrl: string): ConnectionOptions
     password: url.password ? decodeURIComponent(url.password) : undefined,
     ...(useTls ? { tls: {} } : {}),
     maxRetriesPerRequest: null,
+    enableReadyCheck: false,
+    retryStrategy: (times: number) => Math.min(times * 500, 15_000),
   };
 }
 
@@ -66,6 +69,9 @@ export function getDocumentIngestionQueue(): Queue<DocumentIngestionJobData> {
       removeOnComplete: 100,
       removeOnFail: 200,
     },
+  });
+  cachedQueue.on('error', (err) => {
+    logger.error({ err, queue: DOCUMENT_INGESTION_QUEUE }, 'BullMQ queue error');
   });
   return cachedQueue;
 }
@@ -106,6 +112,9 @@ export function getAudioTranscriptionQueue(): Queue<AudioTranscriptionJobData> {
       removeOnFail: 200,
     },
   });
+  cachedAudioQueue.on('error', (err) => {
+    logger.error({ err, queue: AUDIO_TRANSCRIPTION_QUEUE }, 'BullMQ queue error');
+  });
   return cachedAudioQueue;
 }
 
@@ -130,6 +139,9 @@ export function getEmailDeliveryQueue(): Queue<EmailDeliveryJobData> {
       removeOnComplete: 100,
       removeOnFail: 200,
     },
+  });
+  cachedEmailQueue.on('error', (err) => {
+    logger.error({ err, queue: EMAIL_DELIVERY_QUEUE }, 'BullMQ queue error');
   });
   return cachedEmailQueue;
 }

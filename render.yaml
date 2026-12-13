@@ -5,7 +5,7 @@ services:
     plan: free
     buildCommand: npm ci && npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/api && npm run prisma:generate --workspace=@court-ai/api
     startCommand: npm run prisma:migrate:deploy --workspace=@court-ai/api && npm run start --workspace=@court-ai/api
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /api/v1/health/ready
     envVars:
       - key: NODE_ENV
         value: production
@@ -13,3 +13,21 @@ services:
         value: aws_s3
       - key: EMAIL_ENABLED
         value: "false"
+
+  - type: web
+    name: courtai-ai
+    runtime: python
+    plan: free
+    rootDir: services/ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: QDRANT_COLLECTION
+        value: court_ai_chunks
+      - key: GEMINI_LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: GROQ_WHISPER_MODEL
+        value: whisper-large-v3-turbo

@@ -1,7 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer } from 'socket.io';
 import type { DocumentStatus, TranscriptStatus } from '@court-ai/shared-types';
-import { getEnv } from './env.js';
+import { getCorsOrigins } from './env.js';
 import { logger } from './logger.js';
 import { verifyAccessToken } from '../utils/crypto.js';
 
@@ -24,10 +24,9 @@ export interface TranscriptStatusEvent {
 }
 
 export function initSocketServer(httpServer: HttpServer): SocketIOServer {
-  const env = getEnv();
   io = new SocketIOServer(httpServer, {
     cors: {
-      origin: env.CORS_ORIGIN,
+      origin: getCorsOrigins(),
       credentials: true,
     },
   });

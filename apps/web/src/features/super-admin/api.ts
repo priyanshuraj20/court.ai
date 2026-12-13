@@ -141,3 +141,18 @@ export async function verifyLawyer(
   });
   return res.data;
 }
+
+export interface SystemDiagnosticsDTO {
+  checkedAt: string;
+  postgres: { status: 'ok' | 'unavailable'; latencyMs: number | null };
+  redis: { status: 'ok' | 'unavailable' };
+  queues: Record<string, { waiting: number; active: number; failed: number }> | null;
+  storage: { provider: string; status: 'ok' | 'unavailable' };
+  aiService: { status: 'ok' | 'unavailable'; latencyMs: number | null };
+  email: { enabled: boolean; provider: string };
+}
+
+export async function fetchSystemDiagnostics(): Promise<SystemDiagnosticsDTO> {
+  const res = await apiRequest<SystemDiagnosticsDTO>('/admin/diagnostics');
+  return res.data;
+}
