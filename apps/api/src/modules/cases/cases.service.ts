@@ -10,13 +10,14 @@ import type {
   StaffDashboardDTO,
 } from '@court-ai/shared-types';
 import { Prisma } from '@prisma/client';
+import { randomUUID } from 'node:crypto';
 import { prisma } from '../../config/db.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
 import type { CreateCaseInput, ListCasesQuery, UpdateCaseStatusInput } from './cases.schemas.js';
 import { isValidCaseTransition } from './cases.state-machine.js';
 
-function mapCase(row: {
+export function mapCase(row: {
   id: string;
   courtId: string;
   caseNumber: string;
@@ -322,9 +323,10 @@ export async function createCase(
 
     let caseNumber = input.caseNumber?.trim().toUpperCase();
     if (!caseNumber) {
+      const seqId = randomUUID();
       const seqRows = await tx.$queryRaw<Array<{ last_seq: number }>>`
-        INSERT INTO "case_sequences" ("court_id", "case_type", "year", "last_seq")
-        VALUES (${courtId}::uuid, ${input.caseType}::"CaseType", ${input.year}, 1)
+        INSERT INTO "case_sequences" ("id", "court_id", "case_type", "year", "last_seq")
+        VALUES (${seqId}::uuid, ${courtId}::uuid, ${input.caseType}::"CaseType", ${input.year}, 1)
         ON CONFLICT ("court_id", "case_type", "year")
         DO UPDATE SET "last_seq" = "case_sequences"."last_seq" + 1
         RETURNING "last_seq"

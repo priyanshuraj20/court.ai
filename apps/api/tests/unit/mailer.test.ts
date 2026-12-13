@@ -12,7 +12,7 @@ vi.mock('nodemailer', () => ({
 
 import { sendOnboardingEmail } from '../../src/config/mailer.js';
 
-describe('Production Onboarding Mailer (Resend + SMTP)', () => {
+describe('Production Onboarding Mailer (Nodemailer SMTP)', () => {
   const baseEnv = {
     DATABASE_URL: 'postgresql://courtai:test@localhost:5432/courtai',
     ACCESS_TOKEN_SECRET: 'test-access-secret-must-be-at-least-32-chars',
@@ -20,11 +20,10 @@ describe('Production Onboarding Mailer (Resend + SMTP)', () => {
   };
 
   afterEach(() => {
-    vi.unstubAllGlobals();
     mockSendMail.mockReset();
     delete process.env.EMAIL_ENABLED;
     delete process.env.EMAIL_PROVIDER;
-    delete process.env.RESEND_API_KEY;
+    delete process.env.EMAIL_FROM;
     delete process.env.SMTP_HOST;
     delete process.env.SMTP_USER;
     delete process.env.SMTP_PASS;
@@ -47,23 +46,19 @@ describe('Production Onboarding Mailer (Resend + SMTP)', () => {
     expect(res).toEqual({ sent: false, provider: 'disabled' });
   });
 
-  it('sends HTML onboarding email via Resend when configured', async () => {
+  it('sends HTML onboarding email via Nodemailer SMTP when configured', async () => {
     Object.assign(process.env, baseEnv, {
       EMAIL_ENABLED: 'true',
-      EMAIL_PROVIDER: 'resend',
-      RESEND_API_KEY: 're_test_mock_key',
-      EMAIL_FROM: 'COURT AI <onboarding@resend.dev>',
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_USER: 'court.ai.org@gmail.com',
+      SMTP_PASS: 'app-password-16-ch',
     });
     resetEnvCache();
-
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({ id: 'email-123' }),
-    });
-    vi.stubGlobal('fetch', mockFetch);
+    mockSendMail.mockResolvedValue({ messageId: 'smtp-1' });
 
     const res = await sendOnboardingEmail({
-      to: 'priyanshuraj2011005@gmail.com',
+      to: 'code.priyanshu20@gmail.com',
       recipientRole: 'JUDGE',
       courtName: 'District Court Bengaluru',
       actionUrl: 'http://localhost:5173/register/license?key=ABCD-2345-EFGH-6789',
@@ -71,59 +66,19 @@ describe('Production Onboarding Mailer (Resend + SMTP)', () => {
       expiresAt: new Date('2026-12-20T00:00:00.000Z'),
     });
 
-    expect(res).toEqual({ sent: true, provider: 'resend' });
-    expect(mockFetch).toHaveBeenCalledTimes(1);
-  });
-
-  it('falls back to SMTP when Resend rejects sandbox recipient and SMTP is configured', async () => {
-    Object.assign(process.env, baseEnv, {
-      EMAIL_ENABLED: 'true',
-      EMAIL_PROVIDER: 'resend',
-      RESEND_API_KEY: 're_test_mock_key',
-      SMTP_HOST: 'smtp.gmail.com',
-      SMTP_USER: 'sender@gmail.com',
-      SMTP_PASS: 'app-password-16-ch',
-    });
-    resetEnvCache();
-
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 403,
-      json: async () => ({ message: 'You can only send testing emails to your own email address.' }),
-    });
-    vi.stubGlobal('fetch', mockFetch);
-    mockSendMail.mockResolvedValue({ messageId: 'smtp-1' });
-
-    const res = await sendOnboardingEmail({
-      to: 'code.priyanshu20@gmail.com',
-      recipientRole: 'COURT_ADMIN',
-      courtName: 'District Court Bengaluru',
-      actionUrl: 'http://localhost:5173/accept-invitation?token=abc',
-      oneTimeSecret: 'abc',
-      expiresAt: new Date('2026-12-20T00:00:00.000Z'),
-    });
-
     expect(res).toEqual({ sent: true, provider: 'smtp' });
     expect(mockSendMail).toHaveBeenCalledTimes(1);
   });
 
-  it('returns non-fatal delivery failure reason when Resend rejects and no SMTP fallback exists', async () => {
+  it('returns non-fatal delivery failure reason when SMTP credentials are missing', async () => {
     Object.assign(process.env, baseEnv, {
       EMAIL_ENABLED: 'true',
-      EMAIL_PROVIDER: 'resend',
-      RESEND_API_KEY: 're_test_mock_key',
+      EMAIL_PROVIDER: 'smtp',
     });
     resetEnvCache();
 
-    const mockFetch = vi.fn().mockResolvedValue({
-      ok: false,
-      status: 403,
-      json: async () => ({ message: 'You can only send testing emails to your own email address.' }),
-    });
-    vi.stubGlobal('fetch', mockFetch);
-
     const res = await sendOnboardingEmail({
-      to: 'unverified@court.local',
+      to: 'staff@court.local',
       recipientRole: 'COURT_STAFF',
       courtName: 'Alpha Court',
       actionUrl: 'http://localhost:5173/register/license',
@@ -133,8 +88,35 @@ describe('Production Onboarding Mailer (Resend + SMTP)', () => {
 
     expect(res).toEqual({
       sent: false,
-      provider: 'resend',
-      reason: 'You can only send testing emails to your own email address.',
+      provider: 'smtp',
+      reason: 'SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) are not configured.',
+    });
+  });
+
+  it('returns non-fatal delivery failure reason when SMTP transport rejects', async () => {
+    Object.assign(process.env, baseEnv, {
+      EMAIL_ENABLED: 'true',
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_USER: 'court.ai.org@gmail.com',
+      SMTP_PASS: 'bad-password',
+    });
+    resetEnvCache();
+    mockSendMail.mockRejectedValue(new Error('Invalid login'));
+
+    const res = await sendOnboardingEmail({
+      to: 'staff@court.local',
+      recipientRole: 'COURT_STAFF',
+      courtName: 'Alpha Court',
+      actionUrl: 'http://localhost:5173/register/license',
+      oneTimeSecret: 'WXYZ-2345-ABCD-6789',
+      expiresAt: new Date('2026-12-20T00:00:00.000Z'),
+    });
+
+    expect(res).toEqual({
+      sent: false,
+      provider: 'smtp',
+      reason: 'SMTP delivery failed. Check SMTP host/app-password settings.',
     });
   });
 });

@@ -396,3 +396,153 @@ export interface StaffDashboardDTO {
   recentCases: CaseDTO[];
   pendingDocuments: DocumentDTO[];
 }
+
+export type TranscriptStatus =
+  | 'uploaded'
+  | 'queued'
+  | 'processing'
+  | 'ready'
+  | 'needs_review'
+  | 'failed';
+
+export type TranscriptReviewStatus = 'draft' | 'reviewed' | 'approved';
+export type SegmentReviewStatus = 'draft' | 'edited' | 'confirmed';
+export type SummarySourceType = 'transcript' | 'document' | 'multi_document';
+export type SummaryReviewStatus = 'draft' | 'reviewed' | 'approved' | 'rejected';
+
+export interface TranscriptSegmentDTO {
+  id: string;
+  transcriptId: string;
+  segmentIndex: number;
+  startMs: number;
+  endMs: number;
+  speakerLabel: string;
+  speakerConfirmed: boolean;
+  originalText: string;
+  editedText: string | null;
+  confidence: number | null;
+  reviewStatus: SegmentReviewStatus;
+  editedBy: string | null;
+  editedAt: string | null;
+}
+
+export interface TranscriptDTO {
+  id: string;
+  hearingId: string;
+  courtId: string;
+  storageProvider: string;
+  audioMimeType: string;
+  audioSizeBytes: number;
+  durationMs: number | null;
+  status: TranscriptStatus;
+  reviewStatus: TranscriptReviewStatus;
+  provider: string | null;
+  model: string | null;
+  language: string | null;
+  isDemoData: boolean;
+  attemptCount: number;
+  errorCategory: string | null;
+  errorMessageSafe: string | null;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  segments?: TranscriptSegmentDTO[];
+}
+
+export interface CitationDTO {
+  sourceType: 'document' | 'transcript';
+  documentId?: string;
+  documentTitle?: string;
+  pageNumber?: number;
+  transcriptId?: string;
+  segmentId?: string;
+  startMs?: number;
+  endMs?: number;
+  snippet: string;
+}
+
+export interface SummaryContentDTO {
+  keyIssues: string[];
+  argumentsSummary: string[];
+  directionsOrOrders: string[];
+  nextSteps: string[];
+}
+
+export interface SummaryDTO {
+  id: string;
+  sourceType: SummarySourceType;
+  sourceId: string;
+  caseId: string | null;
+  courtId: string;
+  language: LanguageCode;
+  originalContent: SummaryContentDTO;
+  editedContent: SummaryContentDTO | null;
+  citations: CitationDTO[];
+  model: string;
+  isAiGenerated: true;
+  isDemoData: boolean;
+  reviewStatus: SummaryReviewStatus;
+  reviewedBy: string | null;
+  reviewedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JudgeDashboardDTO {
+  court: {
+    id: string;
+    name: string;
+    code: string;
+    location: string;
+    status: EntityStatus;
+  };
+  counts: {
+    assignedCases: number;
+    todayHearings: number;
+    upcomingHearings: number;
+    pendingTranscriptReviews: number;
+    pendingSummaryReviews: number;
+  };
+  todayHearingsList: HearingDTO[];
+  upcomingHearingsList: HearingDTO[];
+  recentAssignedCases: CaseDTO[];
+}
+
+export interface JudgeHearingDetailDTO extends HearingDTO {
+  caseStatus: CaseStatus;
+  caseType: CaseType;
+  transcript: TranscriptDTO | null;
+  summaries: SummaryDTO[];
+}
+
+export interface CaseAiQaRequestDTO {
+  question: string;
+  documentIds?: string[];
+}
+
+export interface CaseAiQaResponseDTO {
+  answer: string;
+  abstained: boolean;
+  citations: CitationDTO[];
+  model: string;
+  isAiGenerated: true;
+  isDemoData: boolean;
+}
+
+export interface CaseAiCompareRequestDTO {
+  documentIds: string[];
+  focusQuestion?: string;
+}
+
+export interface CaseAiCompareResponseDTO {
+  comparisonSummary: string;
+  agreements: string[];
+  discrepancies: string[];
+  citations: CitationDTO[];
+  model: string;
+  isAiGenerated: true;
+  isDemoData: boolean;
+}

@@ -98,6 +98,52 @@ enum DocumentStatus {
   needs_review
 }
 
+enum ExtractionMethod {
+  selectable
+  ocr
+  mixed
+}
+
+enum TranscriptStatus {
+  uploaded
+  queued
+  processing
+  ready
+  needs_review
+  failed
+}
+
+enum TranscriptReviewStatus {
+  draft
+  reviewed
+  approved
+}
+
+enum SegmentReviewStatus {
+  draft
+  edited
+  confirmed
+}
+
+enum SummarySourceType {
+  transcript
+  document
+  multi_document
+}
+
+enum SummaryAudienceRole {
+  judge
+  lawyer
+  citizen
+}
+
+enum SummaryReviewStatus {
+  draft
+  reviewed
+  approved
+  rejected
+}
+
 model User {
   id                String          @id @default(uuid()) @db.Uuid
   name              String          @db.VarChar(150)
@@ -125,6 +171,12 @@ model User {
   caseEvents          CaseEvent[]       @relation("CaseEventActor")
   idempotencyKeys     HttpIdempotencyKey[]
   ownedDocuments      Document[]        @relation("DocumentOwner")
+  createdTranscripts  Transcript[]      @relation("TranscriptCreator")
+  reviewedTranscripts Transcript[]      @relation("TranscriptReviewer")
+  approvedTranscripts Transcript[]      @relation("TranscriptApprover")
+  editedSegments      TranscriptSegment[] @relation("SegmentEditor")
+  createdSummaries    Summary[]         @relation("SummaryCreator")
+  reviewedSummaries   Summary[]         @relation("SummaryReviewer")
 
   @@map("users")
 }
@@ -165,6 +217,8 @@ model Court {
   cases          Case[]
   hearings       Hearing[]
   documents      Document[]
+  transcripts    Transcript[]
+  summaries      Summary[]
 
   @@index([status])
   @@map("courts")
@@ -292,6 +346,7 @@ model Case {
   hearings      Hearing[]
   events        CaseEvent[]
   documents     Document[]
+  summaries     Summary[]
 
   @@unique([courtId, caseNumber, year, caseType])
   @@index([courtId, status])
@@ -338,8 +393,9 @@ model Hearing {
   caseRecord      Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
   judge           User      @relation("HearingJudge", fields: [judgeId], references: [id], onDelete: Restrict)
   creator         User      @relation("HearingCreator", fields: [createdBy], references: [id], onDelete: Restrict)
-  rescheduledFrom Hearing?  @relation("HearingReschedule", fields: [rescheduledFromId], references: [id], onDelete: SetNull)
-  rescheduledTo   Hearing[] @relation("HearingReschedule")
+  rescheduledFrom Hearing?    @relation("HearingReschedule", fields: [rescheduledFromId], references: [id], onDelete: SetNull)
+  rescheduledTo   Hearing[]   @relation("HearingReschedule")
+  transcript      Transcript?
 
   @@index([courtId, scheduledAt])
   @@index([judgeId, scheduledAt, status])
@@ -405,11 +461,140 @@ model Document {
   createdAt         DateTime           @default(now()) @map("created_at")
   updatedAt         DateTime           @updatedAt @map("updated_at")
 
-  caseRecord Case?  @relation(fields: [caseId], references: [id], onDelete: Cascade)
-  court      Court? @relation(fields: [courtId], references: [id], onDelete: Restrict)
-  owner      User   @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  caseRecord Case?           @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  court      Court?          @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  owner      User            @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  pages      DocumentPage[]
+  chunks     DocumentChunk[]
 
   @@index([caseId, deletedAt])
   @@index([courtId, status, deletedAt])
   @@map("documents")
+}
+
+model DocumentPage {
+  id               String           @id @default(uuid()) @db.Uuid
+  documentId       String           @map("document_id") @db.Uuid
+  pageNumber       Int              @map("page_number")
+  extractedText    String           @map("extracted_text")
+  extractionMethod ExtractionMethod @map("extraction_method")
+  extractionStatus String           @default("ready") @map("extraction_status") @db.VarChar(50)
+  confidence       Float?
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, pageNumber])
+  @@map("document_pages")
+}
+
+model DocumentChunk {
+  id                    String   @id @default(uuid()) @db.Uuid
+  documentId            String   @map("document_id") @db.Uuid
+  pageNumber            Int      @map("page_number")
+  chunkIndex            Int      @map("chunk_index")
+  charStart             Int?     @map("char_start")
+  charEnd               Int?     @map("char_end")
+  content               String
+  vectorId              String   @map("vector_id") @db.VarChar(128)
+  extractionVersion     Int      @default(1) @map("extraction_version")
+  embeddingModelVersion String   @map("embedding_model_version") @db.VarChar(100)
+  createdAt             DateTime @default(now()) @map("created_at")
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex, extractionVersion])
+  @@index([documentId, pageNumber])
+  @@map("document_chunks")
+}
+
+model Transcript {
+  id               String                 @id @default(uuid()) @db.Uuid
+  hearingId        String                 @unique @map("hearing_id") @db.Uuid
+  courtId          String                 @map("court_id") @db.Uuid
+  storageProvider  String                 @default("minio") @map("storage_provider") @db.VarChar(30)
+  audioObjectKey   String                 @unique @map("audio_object_key") @db.VarChar(255)
+  audioMimeType    String                 @map("audio_mime_type") @db.VarChar(100)
+  audioSizeBytes   Int                    @map("audio_size_bytes")
+  durationMs       Int?                   @map("duration_ms")
+  jobId            String?                @map("job_id") @db.VarChar(128)
+  status           TranscriptStatus       @default(uploaded)
+  reviewStatus     TranscriptReviewStatus @default(draft) @map("review_status")
+  provider         String?                @db.VarChar(50)
+  model            String?                @db.VarChar(100)
+  language         String?                @db.VarChar(16)
+  isDemoData       Boolean                @default(false) @map("is_demo_data")
+  attemptCount     Int                    @default(0) @map("attempt_count")
+  errorCategory    String?                @map("error_category") @db.VarChar(100)
+  errorMessageSafe String?                @map("error_message_safe") @db.VarChar(300)
+  reviewedBy       String?                @map("reviewed_by") @db.Uuid
+  reviewedAt       DateTime?              @map("reviewed_at")
+  approvedBy       String?                @map("approved_by") @db.Uuid
+  approvedAt       DateTime?              @map("approved_at")
+  createdBy        String                 @map("created_by") @db.Uuid
+  createdAt        DateTime               @default(now()) @map("created_at")
+  updatedAt        DateTime               @updatedAt @map("updated_at")
+
+  hearing  Hearing             @relation(fields: [hearingId], references: [id], onDelete: Cascade)
+  court    Court               @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  creator  User                @relation("TranscriptCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  reviewer User?               @relation("TranscriptReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+  approver User?               @relation("TranscriptApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
+  segments TranscriptSegment[]
+
+  @@index([courtId, status])
+  @@map("transcripts")
+}
+
+model TranscriptSegment {
+  id               String              @id @default(uuid()) @db.Uuid
+  transcriptId     String              @map("transcript_id") @db.Uuid
+  segmentIndex     Int                 @map("segment_index")
+  startMs          Int                 @map("start_ms")
+  endMs            Int                 @map("end_ms")
+  speakerLabel     String              @map("speaker_label") @db.VarChar(80)
+  speakerConfirmed Boolean             @default(false) @map("speaker_confirmed")
+  originalText     String              @map("original_text")
+  editedText       String?             @map("edited_text")
+  confidence       Float?
+  reviewStatus     SegmentReviewStatus @default(draft) @map("review_status")
+  editedBy         String?             @map("edited_by") @db.Uuid
+  editedAt         DateTime?           @map("edited_at")
+
+  transcript Transcript @relation(fields: [transcriptId], references: [id], onDelete: Cascade)
+  editor     User?      @relation("SegmentEditor", fields: [editedBy], references: [id], onDelete: SetNull)
+
+  @@unique([transcriptId, segmentIndex])
+  @@map("transcript_segments")
+}
+
+model Summary {
+  id                  String              @id @default(uuid()) @db.Uuid
+  sourceType          SummarySourceType   @map("source_type")
+  sourceId            String              @map("source_id") @db.Uuid
+  caseId              String?             @map("case_id") @db.Uuid
+  courtId             String              @map("court_id") @db.Uuid
+  createdBy           String              @map("created_by") @db.Uuid
+  audienceRole        SummaryAudienceRole @map("audience_role")
+  language            LanguageCode        @default(en)
+  originalContentJson Json                @map("original_content_json")
+  editedContentJson   Json?               @map("edited_content_json")
+  citationsJson       Json                @map("citations_json")
+  model               String              @db.VarChar(100)
+  isAiGenerated       Boolean             @default(true) @map("is_ai_generated")
+  isDemoData          Boolean             @default(false) @map("is_demo_data")
+  reviewStatus        SummaryReviewStatus @default(draft) @map("review_status")
+  reviewedBy          String?             @map("reviewed_by") @db.Uuid
+  reviewedAt          DateTime?           @map("reviewed_at")
+  createdAt           DateTime            @default(now()) @map("created_at")
+  updatedAt           DateTime            @updatedAt @map("updated_at")
+
+  caseRecord Case? @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  court      Court @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  creator    User  @relation("SummaryCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  reviewer   User? @relation("SummaryReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@index([caseId, sourceType])
+  @@index([sourceType, sourceId])
+  @@index([courtId, reviewStatus])
+  @@map("summaries")
 }
