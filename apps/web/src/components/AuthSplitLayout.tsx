@@ -61,23 +61,23 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
                 <FormThemeProvider theme="dark">{children}</FormThemeProvider>
 
                 {footer ? <div className="mt-4 text-sm text-[#CFC4B0]">{footer}</div> : null}
-
-                <p className="mt-4 text-xs text-[#B9AE9A]">
-                  Educational prototype. Synthetic data only.
-                </p>
               </div>
             </div>
           </div>
 
-          {/* Right: Logo (40px) and one line vertically centered, no box or border */}
+          {/* Right: Logo and brand positioning vertically centered, no box or border */}
           <aside className="hidden lg:flex lg:col-span-6 flex-col justify-center items-start text-left lg:pl-10">
             <div
-              className="max-w-sm space-y-4"
+              className="max-w-md space-y-4"
               style={{ textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)' }}
             >
               <CourtLogo variant="dark" className="h-10 w-auto" />
-              <p className="text-base text-[#FFF8F0] leading-relaxed">
-                Role-based case workflow with cited document search and human review.
+              <h2 className="heading-editorial text-2xl sm:text-3xl text-[#FFF8F0] leading-tight">
+                One workspace. Connected court workflows.
+              </h2>
+              <p className="text-sm sm:text-base text-[#E6DCC8] leading-relaxed">
+                Manage case records, explore legal documents and review hearing transcripts with AI
+                assistance, controlled access and human oversight.
               </p>
             </div>
           </aside>
@@ -87,7 +87,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
       {/* Footer note */}
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 py-3 sm:px-12">
         <p className="text-xs text-[#E6DCC8]" style={{ textShadow: '0 1px 12px rgba(0, 0, 0, 0.7)' }}>
-          COURT AI — Judicial workflow prototype
+          Independent legal-tech project · Not an official court system
         </p>
       </div>
     </div>

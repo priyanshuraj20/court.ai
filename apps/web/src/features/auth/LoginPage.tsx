@@ -69,31 +69,58 @@ export function LoginPage() {
       title="Sign in"
       subtitle="Welcome to COURT AI. Enter your credentials to access your workspace."
       footer={
-        <div className="space-y-1.5">
-          <p>
-            Have a Court Admin invitation?{' '}
-            <Link to="/accept-invitation" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
-              Accept invitation
-            </Link>
-          </p>
-          <p>
-            Have a Judge or Court Staff license key?{' '}
-            <Link to="/register/license" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
-              Register with license key
-            </Link>
-          </p>
-          <p>
-            Advocate / Counsel?{' '}
-            <Link to="/register/lawyer" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
-              Register as Lawyer
-            </Link>
-          </p>
-          <p>
-            Citizen / Litigant?{' '}
-            <Link to="/register/citizen" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
-              Create free Citizen account
-            </Link>
-          </p>
+        <div className="border-t border-[#3A3026] pt-4 space-y-3">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#3A3026] bg-[#1A140F] px-3.5 py-2.5">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-widest text-[#B9AE9A]">
+                  COURT ADMIN
+                </span>
+                <span className="text-xs text-[#E6DCC8]">Have an invitation?</span>
+              </div>
+              <Link
+                to="/accept-invitation"
+                className="shrink-0 text-xs font-medium text-[#E8897D] hover:text-[#FFF8F0] hover:underline focus:outline-none focus:underline"
+              >
+                Accept invitation →
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[#3A3026] bg-[#1A140F] px-3.5 py-2.5">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-widest text-[#B9AE9A]">
+                  JUDGE / COURT STAFF
+                </span>
+                <span className="text-xs text-[#E6DCC8]">Have a license key?</span>
+              </div>
+              <Link
+                to="/register/license"
+                className="shrink-0 text-xs font-medium text-[#E8897D] hover:text-[#FFF8F0] hover:underline focus:outline-none focus:underline"
+              >
+                Register with license key →
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-2 space-y-2">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-[#B9AE9A]">
+              New to COURT AI?
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <Link
+                to="/register/lawyer"
+                className="flex items-center justify-center rounded-[8px] border border-[#3A3026] bg-[#1A140F]/70 px-3 py-2 text-xs font-medium text-[#E08A7E] hover:border-[#D4574A]/70 hover:text-[#FFF8F0] focus:outline-none focus:ring-2 focus:ring-[#D4574A]/35 transition-colors"
+              >
+                Register as Lawyer →
+              </Link>
+              <Link
+                to="/register/citizen"
+                className="flex items-center justify-center rounded-[8px] border border-[#3A3026] bg-[#1A140F]/70 px-3 py-2 text-xs font-medium text-[#E08A7E] hover:border-[#D4574A]/70 hover:text-[#FFF8F0] focus:outline-none focus:ring-2 focus:ring-[#D4574A]/35 transition-colors"
+              >
+                Create Citizen Account →
+              </Link>
+            </div>
+          </div>
         </div>
       }
     >
@@ -105,7 +132,7 @@ export function LoginPage() {
             id="login-email"
             type="email"
             autoComplete="email"
-            placeholder="you@court.gov.example"
+            placeholder="Enter your email address"
             value={email}
             hasError={Boolean(fieldErrors.email)}
             onChange={(e) => setEmail(e.target.value)}
