@@ -84,7 +84,7 @@ export function RegisterLicensePage() {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         {formError ? <ErrorBanner message={formError} /> : null}
 
         <FormField label="Full Name" htmlFor="license-name" error={fieldErrors.name}>

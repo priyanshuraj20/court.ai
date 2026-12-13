@@ -20,6 +20,10 @@ export function FormThemeProvider({
   return <FormThemeContext.Provider value={theme}>{children}</FormThemeContext.Provider>;
 }
 
+export function useFormTheme(): 'light' | 'dark' {
+  return useContext(FormThemeContext);
+}
+
 interface BaseFieldProps {
   label: string;
   htmlFor: string;
@@ -66,7 +70,7 @@ const baseInputClass =
   'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors';
 
 const darkInputClass =
-  'w-full h-12 rounded-[8px] border bg-[#2F261E] px-3.5 text-sm text-[#FFF8F0] placeholder:text-[#9A8D79] focus:outline-none focus:ring-[3px] transition-colors';
+  'w-full h-11 rounded-[8px] border bg-[#2F261E] px-3.5 text-sm text-[#FFF8F0] placeholder:text-[#9A8D79] focus:outline-none focus:ring-[3px] transition-colors';
 
 export function TextInput({
   hasError,

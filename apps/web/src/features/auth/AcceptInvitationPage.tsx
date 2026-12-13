@@ -72,7 +72,7 @@ export function AcceptInvitationPage() {
         </p>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         {formError ? <ErrorBanner message={formError} /> : null}
 
         <FormField label="Full Name" htmlFor="invite-name" error={fieldErrors.name}>

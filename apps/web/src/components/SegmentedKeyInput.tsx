@@ -1,4 +1,5 @@
 import { useRef, type ClipboardEvent, type KeyboardEvent } from 'react';
+import { useFormTheme } from './FormField';
 
 interface SegmentedKeyInputProps {
   idPrefix?: string;
@@ -39,6 +40,7 @@ export function SegmentedKeyInput({
   hasError = false,
   onChange,
 }: SegmentedKeyInputProps) {
+  const isDark = useFormTheme() === 'dark';
   const refs = useRef<Array<HTMLInputElement | null>>([]);
   const segments = splitSegments(value);
 
@@ -98,11 +100,19 @@ export function SegmentedKeyInput({
           onChange={(e) => handleSegmentChange(index, e.target.value)}
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={handlePaste}
-          className={`w-full rounded-lg border bg-white px-2.5 py-2 text-center font-mono text-sm font-medium uppercase tracking-widest text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 ${
-            hasError
-              ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
-              : 'border-slate-300 focus:border-slate-900 focus:ring-slate-200'
-          }`}
+          className={
+            isDark
+              ? `w-full h-11 rounded-[8px] border bg-[#2F261E] px-2.5 text-center font-mono text-sm font-medium uppercase tracking-widest text-[#FFF8F0] placeholder:text-[#9A8D79] focus:outline-none focus:ring-[3px] transition-colors ${
+                  hasError
+                    ? 'border-[#D4574A] focus:border-[#D4574A] focus:ring-[rgba(212,87,74,0.30)]'
+                    : 'border-[#5A4C3D] hover:border-[#7A6A57] focus:border-[#D4574A] focus:ring-[rgba(212,87,74,0.30)]'
+                }`
+              : `w-full rounded-lg border bg-white px-2.5 py-2 text-center font-mono text-sm font-medium uppercase tracking-widest text-slate-900 placeholder:text-slate-300 focus:outline-none focus:ring-2 ${
+                  hasError
+                    ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
+                    : 'border-slate-300 focus:border-slate-900 focus:ring-slate-200'
+                }`
+          }
         />
       ))}
     </div>
