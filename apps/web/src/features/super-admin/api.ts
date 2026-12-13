@@ -56,6 +56,13 @@ export async function deactivateCourt(id: string): Promise<CourtDTO> {
   return res.data;
 }
 
+export async function activateCourt(id: string): Promise<CourtDTO> {
+  const res = await apiRequest<CourtDTO>(`/admin/courts/${id}/activate`, {
+    method: 'POST',
+  });
+  return res.data;
+}
+
 export async function fetchInvitations(params: {
   page: number;
   pageSize: number;

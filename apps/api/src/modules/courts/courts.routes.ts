@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import {
+  activateCourtHandler,
   createCourtHandler,
   createInvitationHandler,
   dashboardHandler,
@@ -39,6 +40,11 @@ superAdminRouter.post(
   '/courts/:id/deactivate',
   validate(courtIdParamsSchema, 'params'),
   deactivateCourtHandler,
+);
+superAdminRouter.post(
+  '/courts/:id/activate',
+  validate(courtIdParamsSchema, 'params'),
+  activateCourtHandler,
 );
 
 superAdminRouter.get(

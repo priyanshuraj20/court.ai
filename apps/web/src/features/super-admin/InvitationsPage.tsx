@@ -172,7 +172,16 @@ export function InvitationsPage() {
       <Modal open={formOpen} title="Invite Court Admin" onClose={() => setFormOpen(false)}>
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
           {modalError ? <ErrorBanner message={modalError} /> : null}
-          <FormField label="Court Organisation" htmlFor="invite-court" error={fieldErrors.courtId}>
+          <FormField
+            label="Court Organisation"
+            htmlFor="invite-court"
+            error={fieldErrors.courtId}
+            hint={
+              (activeCourtsQuery.data?.data ?? []).length === 0
+                ? 'No active courts found. Create or activate a court on the Courts page first.'
+                : 'Invitation link and one-time token will appear in a popup modal after generation.'
+            }
+          >
             <SelectInput
               id="invite-court"
               value={courtId}

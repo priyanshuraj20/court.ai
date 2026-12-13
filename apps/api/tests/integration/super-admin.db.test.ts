@@ -228,6 +228,18 @@ describe.skipIf(!hasLiveDb)('Super Admin & Auth PostgreSQL Integration', () => {
       .post('/api/v1/auth/login')
       .send({ email: 'admin@ddc.local', password: 'Password@123' });
     expect(reloginRes.status).toBe(403);
+
+    // Super Admin reactivates the court -> login restored & audit logged
+    const actRes = await request(app)
+      .post(`/api/v1/admin/courts/${courtId}/activate`)
+      .set('Authorization', `Bearer ${superAdminToken}`);
+    expect(actRes.status).toBe(200);
+    expect(actRes.body.data.status).toBe('active');
+
+    const restoredLogin = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'admin@ddc.local', password: 'Password@123' });
+    expect(restoredLogin.status).toBe(200);
   });
 
   it('revokes refresh cookie and writes AUTH_LOGOUT audit log on logout', async () => {

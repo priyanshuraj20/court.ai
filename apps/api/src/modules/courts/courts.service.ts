@@ -242,3 +242,40 @@ export async function deactivateCourt(
 
   return mapCourt(deactivated);
 }
+
+export async function activateCourt(
+  courtId: string,
+  actorId: string,
+  correlationId?: string,
+): Promise<CourtDTO> {
+  const existing = await prisma.court.findUnique({ where: { id: courtId } });
+  if (!existing) {
+    throw new NotFoundError('Court not found');
+  }
+  if (existing.status === 'active') {
+    throw new ConflictError('Court is already active');
+  }
+
+  const activated = await prisma.$transaction(async (tx) => {
+    const court = await tx.court.update({
+      where: { id: courtId },
+      data: { status: 'active', deactivatedAt: null },
+      include: { _count: { select: { userCourtRoles: true, invitations: true } } },
+    });
+
+    await recordAudit(
+      {
+        actorId,
+        courtId: court.id,
+        action: 'COURT_ACTIVATED',
+        targetType: 'court',
+        targetId: court.id,
+        correlationId,
+      },
+      tx,
+    );
+    return court;
+  });
+
+  return mapCourt(activated);
+}

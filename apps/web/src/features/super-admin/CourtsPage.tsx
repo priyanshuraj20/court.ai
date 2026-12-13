@@ -13,7 +13,7 @@ import { FormField, SelectInput, TextAreaInput, TextInput } from '../../componen
 import { ConfirmModal, Modal } from '../../components/Modals';
 import { StatusBadge } from '../../components/StatusBadge';
 import { ApiClientError } from '../../lib/api-client';
-import { createCourt, deactivateCourt, fetchCourts, updateCourt } from './api';
+import { activateCourt, createCourt, deactivateCourt, fetchCourts, updateCourt } from './api';
 
 export function CourtsPage() {
   const queryClient = useQueryClient();
@@ -33,6 +33,7 @@ export function CourtsPage() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   const [deactivatingCourt, setDeactivatingCourt] = useState<CourtDTO | null>(null);
+  const [activatingCourt, setActivatingCourt] = useState<CourtDTO | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['super-admin', 'courts', page, search, statusFilter],
@@ -88,6 +89,21 @@ export function CourtsPage() {
       setSuccessMsg(null);
       setDeactivatingCourt(null);
       setActionError(err instanceof Error ? err.message : 'Failed to deactivate court.');
+    },
+  });
+
+  const activateMutation = useMutation({
+    mutationFn: (courtId: string) => activateCourt(courtId),
+    onSuccess: () => {
+      setActionError(null);
+      setActivatingCourt(null);
+      setSuccessMsg('Court reactivated.');
+      void queryClient.invalidateQueries({ queryKey: ['super-admin'] });
+    },
+    onError: (err) => {
+      setSuccessMsg(null);
+      setActivatingCourt(null);
+      setActionError(err instanceof Error ? err.message : 'Failed to activate court.');
     },
   });
 
@@ -159,7 +175,15 @@ export function CourtsPage() {
             >
               Deactivate
             </button>
-          ) : null}
+          ) : (
+            <button
+              type="button"
+              onClick={() => setActivatingCourt(c)}
+              className="rounded-md border border-emerald-200 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+            >
+              Activate
+            </button>
+          )}
         </div>
       ),
     },
@@ -170,7 +194,9 @@ export function CourtsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="heading-editorial text-3xl text-[#111111]">Court Organisations</h1>
-          <p className="mt-1 text-sm text-slate-600">Create, update, and deactivate court tenants.</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Create, update, activate, and deactivate court tenants.
+          </p>
         </div>
         <button
           type="button"
@@ -319,6 +345,18 @@ export function CourtsPage() {
         onCancel={() => setDeactivatingCourt(null)}
         onConfirm={() => {
           if (deactivatingCourt) deactivateMutation.mutate(deactivatingCourt.id);
+        }}
+      />
+
+      <ConfirmModal
+        open={Boolean(activatingCourt)}
+        title="Activate Court"
+        description={`Reactivating "${activatingCourt?.name ?? ''}" restores access for active users in this court and allows new Court Admin invitations.`}
+        confirmLabel="Activate Court"
+        isSubmitting={activateMutation.isPending}
+        onCancel={() => setActivatingCourt(null)}
+        onConfirm={() => {
+          if (activatingCourt) activateMutation.mutate(activatingCourt.id);
         }}
       />
     </div>

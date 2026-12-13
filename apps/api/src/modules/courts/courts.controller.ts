@@ -75,6 +75,23 @@ export async function deactivateCourtHandler(
   }
 }
 
+export async function activateCourtHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const court = await courtsService.activateCourt(
+      String(req.params.id),
+      req.auth!.id,
+      req.correlationId,
+    );
+    res.json({ data: court });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function createInvitationHandler(
   req: Request,
   res: Response,
