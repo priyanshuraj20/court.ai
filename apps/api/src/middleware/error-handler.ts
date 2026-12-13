@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
+import { MulterError } from 'multer';
 import type { ApiErrorResponse } from '@court-ai/shared-types';
 import { logger } from '../config/logger.js';
 import { AppError } from '../utils/errors.js';
@@ -17,6 +18,21 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       },
     };
     res.status(err.statusCode).json(body);
+    return;
+  }
+
+  if (err instanceof MulterError) {
+    const message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded file exceeds the maximum allowed size.'
+        : err.message;
+    res.status(400).json({
+      error: {
+        code: 'BAD_REQUEST',
+        message,
+        correlationId,
+      },
+    } satisfies ApiErrorResponse);
     return;
   }
 

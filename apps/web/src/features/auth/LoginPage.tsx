@@ -32,6 +32,8 @@ export function LoginPage() {
         navigate('/super-admin/dashboard', { replace: true });
       } else if (user.role === 'COURT_ADMIN') {
         navigate('/court-admin/dashboard', { replace: true });
+      } else if (user.role === 'COURT_STAFF') {
+        navigate('/court-staff/dashboard', { replace: true });
       } else {
         navigate('/portal-pending', { replace: true });
       }

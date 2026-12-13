@@ -26,6 +26,13 @@ describe.skipIf(!hasLiveDb)('Court Admin & License PostgreSQL Integration', () =
     await prisma.$connect();
 
     await prisma.auditLog.deleteMany();
+    await prisma.document.deleteMany();
+    await prisma.caseEvent.deleteMany();
+    await prisma.hearing.deleteMany();
+    await prisma.caseAccessGrant.deleteMany();
+    await prisma.case.deleteMany();
+    await prisma.caseSequence.deleteMany();
+    await prisma.httpIdempotencyKey.deleteMany();
     await prisma.license.deleteMany();
     await prisma.courtInvitation.deleteMany();
     await prisma.userCourtRole.deleteMany();

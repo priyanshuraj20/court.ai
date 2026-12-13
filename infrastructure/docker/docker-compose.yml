@@ -31,6 +31,26 @@ services:
       timeout: 5s
       retries: 10
 
+  minio:
+    image: pgsty/minio:latest
+    container_name: courtai-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: courtai_minio
+      MINIO_ROOT_PASSWORD: courtai_minio_password
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - courtai_miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   courtai_pgdata:
   courtai_redisdata:
+  courtai_miniodata:

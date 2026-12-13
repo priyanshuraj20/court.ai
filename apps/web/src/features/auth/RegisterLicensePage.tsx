@@ -44,13 +44,17 @@ export function RegisterLicensePage() {
 
     setIsSubmitting(true);
     try {
-      await registerWithLicense({
+      const user = await registerWithLicense({
         licenseKey: licenseKey.trim(),
         name: name.trim(),
         email: email.trim(),
         password,
       });
-      navigate('/portal-pending', { replace: true });
+      if (user.role === 'COURT_STAFF') {
+        navigate('/court-staff/dashboard', { replace: true });
+      } else {
+        navigate('/portal-pending', { replace: true });
+      }
     } catch (err) {
       if (err instanceof ApiClientError) {
         const mapped: Record<string, string> = {};

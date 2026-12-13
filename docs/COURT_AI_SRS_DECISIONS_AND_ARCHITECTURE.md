@@ -226,3 +226,15 @@ Derived from the reference screenshots and aligned identically across the public
 | `CA-02` | Judge & Court Staff 16-char License Issuance & Redemption | `POST /api/v1/court-admin/licenses`, `POST /api/v1/court-admin/licenses/:id/revoke`, `POST /api/v1/auth/register/license`, `LicensesPage.tsx`, `RegisterLicensePage.tsx`, `SegmentedKeyInput.tsx` | Verified via `crypto-and-env.test.ts`, `court-admin-rbac.test.ts`, `court-admin.db.test.ts`, `RegisterLicensePage.test.tsx` |
 | `CA-03` | Court User Activation/Deactivation & Session Revocation | `GET /api/v1/court-admin/users`, `POST /api/v1/court-admin/users/:id/activate`, `POST /api/v1/court-admin/users/:id/deactivate`, `CourtUsersPage.tsx` | Verified via `court-admin.db.test.ts` (includes self/peer `COURT_ADMIN` protection & refresh revocation) |
 | `CA-04` | Court-Scoped Append-Only Audit Log | `GET /api/v1/court-admin/audit-logs`, `CourtAuditLogsPage.tsx` | Verified via `court-admin.db.test.ts` (cross-court isolation) |
+
+---
+
+## 10. Prompt 3 Traceability & Verification Status (`CS-01..CS-06`, Option B)
+
+| SRS ID | Requirement | Implementation | Verification |
+| :--- | :--- | :--- | :--- |
+| `CS-01` | Case Registration & Concurrency-Safe Case Numbering | `POST /api/v1/cases`, `case_sequences`, `http_idempotency_keys`, `RegisterCaseModal.tsx` | Verified via `staff.db.test.ts` (concurrent auto-numbering, `409` duplicate, `Idempotency-Key`) |
+| `CS-02` / `CS-05` | Case Search, Filtering, State Machine & Timeline | `GET /api/v1/cases`, `GET /api/v1/cases/:id`, `POST /api/v1/cases/:id/status`, `cases.state-machine.ts`, `CasesPage.tsx`, `CaseDetailPage.tsx` | Verified via `staff-cases-docs.test.ts` & `staff.db.test.ts` |
+| `J-01` (`DEC-07`) | Judge Assignment & Explicit `CaseAccessGrant` | `PATCH /api/v1/cases/:id/assign-judge`, `GET /api/v1/staff/judges` | Verified via `staff.db.test.ts` (court check + `judge_assignment` grant) |
+| `CS-04` | Hearing Scheduling, ±30m Overlap Guard, Reschedule & Cancel | `GET/POST /api/v1/hearings`, `PATCH /api/v1/hearings/:id`, `HearingsPage.tsx`, `ScheduleHearingModal.tsx` | Verified via `staff.db.test.ts` (concurrent ±30m conflict `409`, cancelled excluded) |
+| `CS-03` / `CS-06` | Private MinIO PDF Upload/Download, BullMQ Queue, Status & Retry *(OCR/Qdrant deferred per Option B)* | `POST /api/v1/cases/:caseId/documents`, `GET /api/v1/documents/:id/download`, `POST /api/v1/documents/:id/retry`, `s3.ts`, `queue.ts`, `socket.ts`, `worker.ts` | Verified via `staff-cases-docs.test.ts` & `staff.db.test.ts` (magic bytes, MinIO roundtrip, cross-court `404`) |

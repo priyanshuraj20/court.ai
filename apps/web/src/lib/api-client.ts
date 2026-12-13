@@ -37,6 +37,14 @@ export function setAccessToken(token: string | null): void {
   inMemoryAccessToken = token;
 }
 
+export function getAccessToken(): string | null {
+  return inMemoryAccessToken;
+}
+
+export function getApiBaseUrl(): string {
+  return API_BASE_URL;
+}
+
 export function registerSessionLostHandler(cb: () => void): void {
   onSessionLostCallback = cb;
 }

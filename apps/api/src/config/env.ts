@@ -18,6 +18,17 @@ const envSchema = z.object({
   SUPER_ADMIN_NAME: z.string().min(2).default('Platform Super Admin'),
   SUPER_ADMIN_EMAIL: z.string().email().default('superadmin@courtai.local'),
   SUPER_ADMIN_PASSWORD: z.string().min(8).default('ChangeMe@12345'),
+  REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+  S3_ENDPOINT: z.string().min(1).default('http://localhost:9000'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_ACCESS_KEY: z.string().min(1).default('courtai_minio'),
+  S3_SECRET_KEY: z.string().min(1).default('courtai_minio_password'),
+  S3_BUCKET: z.string().min(1).default('courtai-private'),
+  S3_FORCE_PATH_STYLE: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
+  MAX_UPLOAD_MB: z.coerce.number().int().positive().max(100).default(25),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

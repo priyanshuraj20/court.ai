@@ -209,3 +209,182 @@ export interface CourtAdminDashboardDTO {
   };
   recentAuditLogs: AuditLogDTO[];
 }
+
+export type CaseType = 'CIVIL' | 'CRIMINAL' | 'WRIT' | 'FAMILY' | 'COMMERCIAL' | 'OTHER';
+export type CaseStatus =
+  | 'filed'
+  | 'scrutiny'
+  | 'listed'
+  | 'heard'
+  | 'order_reserved'
+  | 'disposed'
+  | 'adjourned';
+export type CaseVisibility = 'restricted' | 'public';
+export type HearingStatus = 'scheduled' | 'completed' | 'adjourned' | 'cancelled' | 'rescheduled';
+export type DocumentType =
+  | 'pleading'
+  | 'order'
+  | 'judgment'
+  | 'evidence'
+  | 'personal_upload'
+  | 'other';
+export type DocumentVisibility = 'private' | 'case_shared' | 'public';
+export type DocumentStatus =
+  | 'uploaded'
+  | 'queued'
+  | 'processing'
+  | 'ready'
+  | 'failed'
+  | 'needs_review';
+
+export interface CasePartiesDTO {
+  petitioner: string;
+  respondent: string;
+  petitionerAdvocate?: string;
+  respondentAdvocate?: string;
+}
+
+export interface JudgeOptionDTO {
+  id: string;
+  name: string;
+  email: string;
+}
+
+export interface CaseDTO {
+  id: string;
+  courtId: string;
+  caseNumber: string;
+  year: number;
+  caseType: CaseType;
+  title: string;
+  status: CaseStatus;
+  filingDate: string;
+  assignedJudgeId: string | null;
+  assignedJudgeName: string | null;
+  visibility: CaseVisibility;
+  parties: CasePartiesDTO;
+  publicPartiesSummary: string | null;
+  isDemoData: boolean;
+  sourceLabel: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CaseEventDTO {
+  id: string;
+  caseId: string;
+  eventType: string;
+  actorId: string | null;
+  actorName: string | null;
+  visibility: 'internal' | 'public';
+  eventTime: string;
+  details: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface HearingDTO {
+  id: string;
+  caseId: string;
+  caseNumber: string;
+  caseTitle: string;
+  judgeId: string;
+  judgeName: string;
+  scheduledAt: string;
+  courtroom: string;
+  purpose: string;
+  status: HearingStatus;
+  rescheduledFromId: string | null;
+  visibility: CaseVisibility;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DocumentDTO {
+  id: string;
+  caseId: string | null;
+  courtId: string | null;
+  ownerId: string;
+  title: string;
+  documentType: DocumentType;
+  mimeType: string;
+  sizeBytes: number;
+  checksumSha256: string;
+  pageCount: number | null;
+  visibility: DocumentVisibility;
+  status: DocumentStatus;
+  extractionVersion: number;
+  attemptCount: number;
+  errorCategory: string | null;
+  errorMessageSafe: string | null;
+  isDemoData: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CaseDetailDTO extends CaseDTO {
+  events: CaseEventDTO[];
+  hearings: HearingDTO[];
+  documents: DocumentDTO[];
+}
+
+export interface CreateCaseRequestDTO {
+  caseNumber?: string;
+  year: number;
+  caseType: CaseType;
+  title: string;
+  filingDate: string;
+  visibility?: CaseVisibility;
+  assignedJudgeId?: string | null;
+  parties: CasePartiesDTO;
+  publicPartiesSummary?: string | null;
+}
+
+export interface UpdateCaseStatusRequestDTO {
+  status: CaseStatus;
+  notes?: string;
+}
+
+export interface AssignJudgeRequestDTO {
+  judgeId: string | null;
+}
+
+export interface CreateHearingRequestDTO {
+  caseId: string;
+  judgeId: string;
+  scheduledAt: string;
+  courtroom: string;
+  purpose: string;
+  visibility?: CaseVisibility;
+}
+
+export interface UpdateHearingRequestDTO {
+  scheduledAt?: string;
+  courtroom?: string;
+  purpose?: string;
+  judgeId?: string;
+  status?: HearingStatus;
+  visibility?: CaseVisibility;
+  notes?: string;
+}
+
+export interface StaffDashboardDTO {
+  court: {
+    id: string;
+    name: string;
+    code: string;
+    location: string;
+    status: EntityStatus;
+  };
+  counts: {
+    totalCases: number;
+    activeCases: number;
+    pendingScrutinyCases: number;
+    todayHearings: number;
+    upcomingHearings: number;
+    pendingOrFailedDocuments: number;
+  };
+  todayHearingsList: HearingDTO[];
+  upcomingHearingsList: HearingDTO[];
+  recentCases: CaseDTO[];
+  pendingDocuments: DocumentDTO[];
+}

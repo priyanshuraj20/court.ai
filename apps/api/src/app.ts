@@ -9,8 +9,11 @@ import { correlationIdMiddleware } from './middleware/correlation-id.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { adminAuditRouter } from './modules/audit/audit.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
+import { casesRouter, staffRouter } from './modules/cases/cases.routes.js';
 import { courtAdminRouter } from './modules/court-admin/court-admin.routes.js';
 import { superAdminRouter } from './modules/courts/courts.routes.js';
+import { caseDocumentsRouter, documentsRouter } from './modules/documents/documents.routes.js';
+import { hearingsRouter } from './modules/hearings/hearings.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 export function createApp(): express.Express {
@@ -45,6 +48,11 @@ export function createApp(): express.Express {
   app.use('/api/v1/admin', superAdminRouter);
   app.use('/api/v1/admin/audit-logs', adminAuditRouter);
   app.use('/api/v1/court-admin', courtAdminRouter);
+  app.use('/api/v1/staff', staffRouter);
+  app.use('/api/v1/cases/:caseId/documents', caseDocumentsRouter);
+  app.use('/api/v1/cases', casesRouter);
+  app.use('/api/v1/hearings', hearingsRouter);
+  app.use('/api/v1/documents', documentsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));

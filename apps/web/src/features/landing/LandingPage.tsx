@@ -115,9 +115,11 @@ export function LandingPage() {
       ? '/super-admin/dashboard'
       : user?.role === 'COURT_ADMIN'
         ? '/court-admin/dashboard'
-        : user
-          ? '/portal-pending'
-          : '/login';
+        : user?.role === 'COURT_STAFF'
+          ? '/court-staff/dashboard'
+          : user
+            ? '/portal-pending'
+            : '/login';
 
   return (
     <div id="top" className="min-h-screen bg-black text-white">

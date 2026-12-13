@@ -30,6 +30,73 @@ enum LanguageCode {
   hi
 }
 
+enum CaseType {
+  CIVIL
+  CRIMINAL
+  WRIT
+  FAMILY
+  COMMERCIAL
+  OTHER
+}
+
+enum CaseStatus {
+  filed
+  scrutiny
+  listed
+  heard
+  order_reserved
+  disposed
+  adjourned
+}
+
+enum CaseVisibility {
+  restricted
+  public
+}
+
+enum CaseEventVisibility {
+  internal
+  public
+}
+
+enum CaseAccessType {
+  judge_assignment
+  lawyer_representation
+  read_only
+}
+
+enum HearingStatus {
+  scheduled
+  completed
+  adjourned
+  cancelled
+  rescheduled
+}
+
+enum DocumentType {
+  pleading
+  order
+  judgment
+  evidence
+  personal_upload
+  other
+}
+
+enum DocumentVisibility {
+  private
+  case_shared
+  public
+}
+
+enum DocumentStatus {
+  uploaded
+  queued
+  processing
+  ready
+  failed
+  needs_review
+}
+
 model User {
   id                String          @id @default(uuid()) @db.Uuid
   name              String          @db.VarChar(150)
@@ -48,6 +115,15 @@ model User {
   createdLicenses     License[]         @relation("LicenseCreator")
   redeemedLicenses    License[]         @relation("LicenseRedeemer")
   auditLogs           AuditLog[]        @relation("AuditActor")
+  assignedCases       Case[]            @relation("CaseAssignedJudge")
+  createdCases        Case[]            @relation("CaseCreator")
+  caseAccessGrants    CaseAccessGrant[] @relation("CaseGrantUser")
+  grantedCaseAccess   CaseAccessGrant[] @relation("CaseGrantBy")
+  judgeHearings       Hearing[]         @relation("HearingJudge")
+  createdHearings     Hearing[]         @relation("HearingCreator")
+  caseEvents          CaseEvent[]       @relation("CaseEventActor")
+  idempotencyKeys     HttpIdempotencyKey[]
+  ownedDocuments      Document[]        @relation("DocumentOwner")
 
   @@map("users")
 }
@@ -84,6 +160,10 @@ model Court {
   invitations    CourtInvitation[]
   licenses       License[]
   auditLogs      AuditLog[]
+  caseSequences  CaseSequence[]
+  cases          Case[]
+  hearings       Hearing[]
+  documents      Document[]
 
   @@index([status])
   @@map("courts")
@@ -169,4 +249,165 @@ model AuditLog {
   @@index([action])
   @@index([actorId])
   @@map("audit_logs")
+}
+
+model CaseSequence {
+  id       String   @id @default(uuid()) @db.Uuid
+  courtId  String   @map("court_id") @db.Uuid
+  caseType CaseType @map("case_type")
+  year     Int
+  lastSeq  Int      @default(0) @map("last_seq")
+
+  court Court @relation(fields: [courtId], references: [id], onDelete: Restrict)
+
+  @@unique([courtId, caseType, year])
+  @@map("case_sequences")
+}
+
+model Case {
+  id                   String         @id @default(uuid()) @db.Uuid
+  courtId              String         @map("court_id") @db.Uuid
+  caseNumber           String         @map("case_number") @db.VarChar(100)
+  year                 Int
+  caseType             CaseType       @map("case_type")
+  title                String         @db.VarChar(300)
+  status               CaseStatus     @default(filed)
+  filingDate           DateTime       @map("filing_date") @db.Date
+  assignedJudgeId      String?        @map("assigned_judge_id") @db.Uuid
+  visibility           CaseVisibility @default(restricted)
+  partiesJson          Json           @map("parties_json")
+  publicPartiesSummary String?        @map("public_parties_summary") @db.VarChar(300)
+  isDemoData           Boolean        @default(false) @map("is_demo_data")
+  sourceLabel          String?        @map("source_label") @db.VarChar(100)
+  lastSyncedAt         DateTime?      @map("last_synced_at")
+  createdBy            String         @map("created_by") @db.Uuid
+  createdAt            DateTime       @default(now()) @map("created_at")
+  updatedAt            DateTime       @updatedAt @map("updated_at")
+
+  court         Court             @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  assignedJudge User?             @relation("CaseAssignedJudge", fields: [assignedJudgeId], references: [id], onDelete: SetNull)
+  creator       User              @relation("CaseCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  accessGrants  CaseAccessGrant[]
+  hearings      Hearing[]
+  events        CaseEvent[]
+  documents     Document[]
+
+  @@unique([courtId, caseNumber, year, caseType])
+  @@index([courtId, status])
+  @@index([courtId, assignedJudgeId])
+  @@index([courtId, filingDate])
+  @@map("cases")
+}
+
+model CaseAccessGrant {
+  id         String         @id @default(uuid()) @db.Uuid
+  caseId     String         @map("case_id") @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  accessType CaseAccessType @map("access_type")
+  grantedBy  String         @map("granted_by") @db.Uuid
+  expiresAt  DateTime?      @map("expires_at")
+  revokedAt  DateTime?      @map("revoked_at")
+  createdAt  DateTime       @default(now()) @map("created_at")
+
+  caseRecord Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  user       User @relation("CaseGrantUser", fields: [userId], references: [id], onDelete: Cascade)
+  grantor    User @relation("CaseGrantBy", fields: [grantedBy], references: [id], onDelete: Restrict)
+
+  @@index([caseId, userId, revokedAt])
+  @@index([userId, revokedAt])
+  @@map("case_access_grants")
+}
+
+model Hearing {
+  id                String         @id @default(uuid()) @db.Uuid
+  courtId           String         @map("court_id") @db.Uuid
+  caseId            String         @map("case_id") @db.Uuid
+  judgeId           String         @map("judge_id") @db.Uuid
+  scheduledAt       DateTime       @map("scheduled_at")
+  courtroom         String         @db.VarChar(100)
+  purpose           String         @db.VarChar(300)
+  status            HearingStatus  @default(scheduled)
+  rescheduledFromId String?        @map("rescheduled_from_id") @db.Uuid
+  visibility        CaseVisibility @default(restricted)
+  createdBy         String         @map("created_by") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  court           Court     @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  caseRecord      Case      @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  judge           User      @relation("HearingJudge", fields: [judgeId], references: [id], onDelete: Restrict)
+  creator         User      @relation("HearingCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  rescheduledFrom Hearing?  @relation("HearingReschedule", fields: [rescheduledFromId], references: [id], onDelete: SetNull)
+  rescheduledTo   Hearing[] @relation("HearingReschedule")
+
+  @@index([courtId, scheduledAt])
+  @@index([judgeId, scheduledAt, status])
+  @@index([caseId, scheduledAt])
+  @@map("hearings")
+}
+
+model CaseEvent {
+  id          String              @id @default(uuid()) @db.Uuid
+  caseId      String              @map("case_id") @db.Uuid
+  eventType   String              @map("event_type") @db.VarChar(100)
+  actorId     String?             @map("actor_id") @db.Uuid
+  visibility  CaseEventVisibility @default(internal)
+  eventTime   DateTime            @default(now()) @map("event_time")
+  detailsJson Json                @map("details_json")
+  createdAt   DateTime            @default(now()) @map("created_at")
+
+  caseRecord Case  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  actor      User? @relation("CaseEventActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([caseId, eventTime(sort: Desc)])
+  @@map("case_events")
+}
+
+model HttpIdempotencyKey {
+  id               String   @id @default(uuid()) @db.Uuid
+  key              String   @db.VarChar(128)
+  userId           String   @map("user_id") @db.Uuid
+  endpoint         String   @db.VarChar(200)
+  responseStatus   Int      @map("response_status")
+  responseBodyJson Json     @map("response_body_json")
+  expiresAt        DateTime @map("expires_at")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([key, userId, endpoint])
+  @@index([expiresAt])
+  @@map("http_idempotency_keys")
+}
+
+model Document {
+  id                String             @id @default(uuid()) @db.Uuid
+  caseId            String?            @map("case_id") @db.Uuid
+  courtId           String?            @map("court_id") @db.Uuid
+  ownerId           String             @map("owner_id") @db.Uuid
+  title             String             @db.VarChar(255)
+  documentType      DocumentType       @map("document_type")
+  objectKey         String             @unique @map("object_key") @db.VarChar(255)
+  mimeType          String             @map("mime_type") @db.VarChar(100)
+  sizeBytes         Int                @map("size_bytes")
+  checksumSha256    String             @map("checksum_sha256") @db.VarChar(128)
+  pageCount         Int?               @map("page_count")
+  visibility        DocumentVisibility @default(private)
+  status            DocumentStatus     @default(uploaded)
+  extractionVersion Int                @default(1) @map("extraction_version")
+  attemptCount      Int                @default(0) @map("attempt_count")
+  errorCategory     String?            @map("error_category") @db.VarChar(100)
+  errorMessageSafe  String?            @map("error_message_safe") @db.VarChar(300)
+  isDemoData        Boolean            @default(false) @map("is_demo_data")
+  deletedAt         DateTime?          @map("deleted_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  caseRecord Case?  @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  court      Court? @relation(fields: [courtId], references: [id], onDelete: Restrict)
+  owner      User   @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+
+  @@index([caseId, deletedAt])
+  @@index([courtId, status, deletedAt])
+  @@map("documents")
 }
