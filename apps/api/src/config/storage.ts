@@ -20,6 +20,7 @@ export interface StorageProvider {
   headObject(key: string): Promise<{ contentLength?: number }>;
   getObjectStream(key: string): Promise<Readable>;
   deleteObject(key: string): Promise<void>;
+  checkHealth(): Promise<void>;
 }
 
 class S3StorageAdapter implements StorageProvider {
@@ -89,6 +90,11 @@ class S3StorageAdapter implements StorageProvider {
       }),
     );
     return { contentLength: res.ContentLength };
+  }
+
+  async checkHealth(): Promise<void> {
+    await this.ensureBucket();
+    await this.client.send(new HeadBucketCommand({ Bucket: this.bucket }));
   }
 
   async getObjectStream(key: string): Promise<Readable> {
@@ -236,4 +242,21 @@ export async function deletePrivateDocument(storageProvider: string, key: string
   const adapter = getAdapters()[storageProvider as StorageProviderName];
   if (!adapter) return;
   await adapter.deleteObject(key);
+}
+
+export async function checkStorageHealth(): Promise<{
+  provider: StorageProviderName;
+  status: 'ok' | 'unavailable';
+}> {
+  const env = getEnv();
+  const adapter = getAdapters()[env.STORAGE_PRIMARY_PROVIDER];
+  if (!adapter) {
+    return { provider: env.STORAGE_PRIMARY_PROVIDER, status: 'unavailable' };
+  }
+  try {
+    await adapter.checkHealth();
+    return { provider: env.STORAGE_PRIMARY_PROVIDER, status: 'ok' };
+  } catch {
+    return { provider: env.STORAGE_PRIMARY_PROVIDER, status: 'unavailable' };
+  }
 }

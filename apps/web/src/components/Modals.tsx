@@ -129,7 +129,18 @@ export function OneTimeSecretModal({
           </div>
         ) : null}
 
-        {emailDelivery && !emailDelivery.sent && emailDelivery.provider !== 'disabled' ? (
+        {emailDelivery?.queued && !emailDelivery?.sent ? (
+          <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs text-sky-900">
+            Onboarding email queued for background delivery
+            {recipientEmail ? ` to ${recipientEmail}` : ''}. You can also copy the link or
+            credential below.
+          </div>
+        ) : null}
+
+        {emailDelivery &&
+        !emailDelivery.sent &&
+        !emailDelivery.queued &&
+        emailDelivery.provider !== 'disabled' ? (
           <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
             Email could not be delivered{recipientEmail ? ` to ${recipientEmail}` : ''}:{' '}
             {emailDelivery.reason ?? 'Delivery rejected'}. Use the link below manually.

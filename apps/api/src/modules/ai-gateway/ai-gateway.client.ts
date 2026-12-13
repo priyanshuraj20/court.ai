@@ -1,6 +1,12 @@
 import type { Readable } from 'node:stream';
 import { getEnv } from '../../config/env.js';
-import { BadRequestError, ServiceUnavailableError } from '../../utils/errors.js';
+import {
+  BadGatewayError,
+  BadRequestError,
+  GatewayTimeoutError,
+  RateLimitError,
+  ServiceUnavailableError,
+} from '../../utils/errors.js';
 
 export interface AiExtractedPage {
   page_number: number;
@@ -120,13 +126,50 @@ function getAiHeaders(correlationId?: string): Record<string, string> {
 async function parseAiResponse<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { detail?: string } | null;
-    const message = body?.detail ?? `AI service returned HTTP ${res.status}`;
-    if (res.status >= 400 && res.status < 500) {
-      throw new BadRequestError(message);
+    const rawMessage = body?.detail ?? `AI service returned HTTP ${res.status}`;
+    const lower = rawMessage.toLowerCase();
+
+    if (
+      res.status === 429 ||
+      lower.includes('quota') ||
+      lower.includes('resource_exhausted') ||
+      lower.includes('rate limit')
+    ) {
+      throw new RateLimitError(
+        'AI service is temporarily unavailable due to provider limits. Please try again later.',
+      );
     }
-    throw new ServiceUnavailableError(message);
+
+    if (res.status === 504 || lower.includes('timed out') || lower.includes('timeout')) {
+      throw new GatewayTimeoutError('AI request timed out. Please try again.');
+    }
+
+    if (res.status === 502) {
+      throw new BadGatewayError(
+        'AI provider returned an invalid or unavailable response. Please try again later.',
+      );
+    }
+
+    if (res.status >= 400 && res.status < 500) {
+      throw new BadRequestError(rawMessage);
+    }
+
+    throw new ServiceUnavailableError(rawMessage);
   }
   return (await res.json()) as T;
+}
+
+export async function callAiFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    if (err instanceof Error && (err.name === 'TimeoutError' || err.name === 'AbortError')) {
+      throw new GatewayTimeoutError('AI service timed out. Please try again.');
+    }
+    throw new ServiceUnavailableError(
+      err instanceof Error ? `AI service unreachable: ${err.message}` : 'AI service unreachable',
+    );
+  }
 }
 
 export async function ingestDocumentInAiService(params: {

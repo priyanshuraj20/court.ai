@@ -38,14 +38,20 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
 
   if (err instanceof MulterError) {
-    const message =
-      err.code === 'LIMIT_FILE_SIZE'
-        ? 'Uploaded file exceeds the maximum allowed size.'
-        : err.message;
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      res.status(413).json({
+        error: {
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Uploaded file exceeds the maximum allowed size.',
+          correlationId,
+        },
+      } satisfies ApiErrorResponse);
+      return;
+    }
     res.status(400).json({
       error: {
         code: 'BAD_REQUEST',
-        message,
+        message: err.message,
         correlationId,
       },
     } satisfies ApiErrorResponse);
@@ -84,6 +90,29 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       } satisfies ApiErrorResponse);
       return;
     }
+    if (['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(err.code)) {
+      logger.error({ errCode: err.code, correlationId }, 'Database connectivity/pool error');
+      res.status(503).json({
+        error: {
+          code: 'SERVICE_UNAVAILABLE',
+          message: 'Database is temporarily unavailable. Please try again shortly.',
+          correlationId,
+        },
+      } satisfies ApiErrorResponse);
+      return;
+    }
+  }
+
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    logger.error({ correlationId }, 'Database initialization error');
+    res.status(503).json({
+      error: {
+        code: 'SERVICE_UNAVAILABLE',
+        message: 'Database connection could not be established. Please try again shortly.',
+        correlationId,
+      },
+    } satisfies ApiErrorResponse);
+    return;
   }
 
   logger.error({ err, correlationId, path: req.originalUrl, method: req.method }, 'Unhandled error');

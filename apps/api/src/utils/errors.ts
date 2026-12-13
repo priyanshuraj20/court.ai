@@ -50,8 +50,32 @@ export class ConflictError extends AppError {
   }
 }
 
+export class PayloadTooLargeError extends AppError {
+  constructor(message = 'Uploaded file exceeds the maximum allowed size') {
+    super(413, 'PAYLOAD_TOO_LARGE', message);
+  }
+}
+
+export class RateLimitError extends AppError {
+  constructor(message = 'Provider or API rate limit reached. Please try again later.') {
+    super(429, 'RATE_LIMITED', message);
+  }
+}
+
+export class BadGatewayError extends AppError {
+  constructor(message = 'Upstream service returned an invalid response') {
+    super(502, 'BAD_GATEWAY', message);
+  }
+}
+
 export class ServiceUnavailableError extends AppError {
   constructor(message = 'Service temporarily unavailable') {
     super(503, 'SERVICE_UNAVAILABLE', message);
+  }
+}
+
+export class GatewayTimeoutError extends AppError {
+  constructor(message = 'Upstream service timed out. Please try again.') {
+    super(504, 'GATEWAY_TIMEOUT', message);
   }
 }

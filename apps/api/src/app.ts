@@ -14,6 +14,7 @@ import { courtAdminRouter } from './modules/court-admin/court-admin.routes.js';
 import { superAdminRouter } from './modules/courts/courts.routes.js';
 import { caseDocumentsRouter, documentsRouter } from './modules/documents/documents.routes.js';
 import { hearingsRouter } from './modules/hearings/hearings.routes.js';
+import { diagnosticsRouter, healthRouter } from './modules/health/health.routes.js';
 import { judgeRouter } from './modules/judge/judge.routes.js';
 import { lawyerRouter } from './modules/lawyer/lawyer.routes.js';
 import { notificationsRouter } from './modules/notifications/notifications.routes.js';
@@ -49,9 +50,8 @@ export function createApp(): express.Express {
     );
   }
 
-  app.get('/api/v1/health', (_req, res) => {
-    res.json({ data: { status: 'ok', service: 'court-ai-api' } });
-  });
+  app.use('/api/v1/health', healthRouter);
+  app.use('/api/v1/admin/diagnostics', diagnosticsRouter);
 
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/admin', superAdminRouter);
