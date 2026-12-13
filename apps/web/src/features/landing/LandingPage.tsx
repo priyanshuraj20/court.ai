@@ -133,7 +133,7 @@ export function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-6 py-4">
           <a href="#top" className="focus:outline-none">
-            <CourtLogo variant="dark" className="h-9 w-auto" />
+            <CourtLogo variant="dark" className="h-10 w-auto" />
           </a>
 
           <nav
@@ -238,17 +238,17 @@ export function LandingPage() {
               to={workspaceHref}
               className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Open workspace
+              Try the prototype
             </Link>
             <a
               href="#how-it-works"
-              className="rounded-full border border-[var(--border-light)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
+              className="rounded-full border border-[rgba(243,236,221,0.45)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[rgba(243,236,221,0.8)] transition-colors"
             >
               See how it works
             </a>
           </div>
 
-          <p className="pt-8 text-xs tracking-wide text-[var(--text-muted)]">
+          <p className="pt-8 text-xs tracking-wide text-[#D8CDB8]">
             Prototype. Synthetic data. Not an official court system.
           </p>
         </div>
@@ -520,7 +520,7 @@ export function LandingPage() {
               </Link>
               <Link
                 to="/accept-invitation"
-                className="rounded-full border border-[var(--border-light)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
+                className="rounded-full border border-[rgba(243,236,221,0.45)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[rgba(243,236,221,0.8)] transition-colors"
               >
                 Accept invitation
               </Link>
