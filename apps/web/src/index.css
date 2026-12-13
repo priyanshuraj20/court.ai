@@ -41,36 +41,3 @@ body {
     scroll-behavior: auto;
   }
 }
-
-.auth-dark-card label {
-  color: #F3ECDD;
-  font-weight: 500;
-  font-size: 15px;
-}
-
-.auth-dark-card input {
-  background-color: #2F261E;
-  border: 1px solid #5A4C3D;
-  color: #FFF8F0;
-  border-radius: 8px;
-  height: 48px;
-}
-
-.auth-dark-card input::placeholder {
-  color: #9A8D79;
-}
-
-.auth-dark-card input:hover {
-  border-color: #7A6A57;
-}
-
-.auth-dark-card input:focus {
-  border-color: #D4574A;
-  outline: 3px solid rgba(212, 87, 74, 0.30);
-  outline-offset: 0;
-  --tw-ring-shadow: 0 0 #0000;
-}
-
-.auth-dark-card [role="alert"] {
-  color: #E8897D;
-}

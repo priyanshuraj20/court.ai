@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { CourtLogo } from './CourtLogo';
+import { FormThemeProvider } from './FormField';
 
 interface AuthSplitLayoutProps {
   title: string;
@@ -57,7 +58,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
                   <p className="mt-2 text-sm text-[#CFC4B0] leading-relaxed">{subtitle}</p>
                 </div>
 
-                {children}
+                <FormThemeProvider theme="dark">{children}</FormThemeProvider>
 
                 {footer ? <div className="mt-6 text-sm text-[#CFC4B0]">{footer}</div> : null}
 
@@ -68,14 +69,14 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
             </div>
           </div>
 
-          {/* Right: Logo (40px) and one line at bottom-left, no box or border */}
-          <aside className="hidden lg:flex lg:col-span-6 flex-col justify-end items-start text-left pb-2">
+          {/* Right: Logo (40px) and one line vertically centered, no box or border */}
+          <aside className="hidden lg:flex lg:col-span-6 flex-col justify-center items-start text-left lg:pl-10">
             <div
-              className="max-w-sm space-y-3"
+              className="max-w-sm space-y-4"
               style={{ textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)' }}
             >
               <CourtLogo variant="dark" className="h-10 w-auto" />
-              <p className="text-sm text-[#FFF8F0] leading-relaxed">
+              <p className="text-base text-[#FFF8F0] leading-relaxed">
                 Role-based case workflow with cited document search and human review.
               </p>
             </div>

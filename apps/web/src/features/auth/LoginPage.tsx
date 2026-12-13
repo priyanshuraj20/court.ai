@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthSplitLayout } from '../../components/AuthSplitLayout';
@@ -16,6 +17,7 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [demoOpen, setDemoOpen] = useState(false);
   const showDemoAccounts = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true';
 
@@ -64,13 +66,13 @@ export function LoginPage() {
         <div className="space-y-1.5">
           <p>
             Have a Court Admin invitation?{' '}
-            <Link to="/accept-invitation" className="font-medium text-[#E8897D] hover:underline">
+            <Link to="/accept-invitation" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
               Accept invitation
             </Link>
           </p>
           <p>
             Have a Judge or Court Staff license key?{' '}
-            <Link to="/register/license" className="font-medium text-[#E8897D] hover:underline">
+            <Link to="/register/license" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
               Register with license key
             </Link>
           </p>
@@ -93,15 +95,30 @@ export function LoginPage() {
         </FormField>
 
         <FormField label="Password" htmlFor="login-password" error={fieldErrors.password}>
-          <TextInput
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Enter your password"
-            value={password}
-            hasError={Boolean(fieldErrors.password)}
-            onChange={(e) => setPassword(e.target.value)}
-          />
+          <div className="relative">
+            <TextInput
+              id="login-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              value={password}
+              hasError={Boolean(fieldErrors.password)}
+              onChange={(e) => setPassword(e.target.value)}
+              className="pr-11"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute inset-y-0 right-0 flex items-center px-3.5 text-[#CFC4B0] hover:text-[#FFF8F0] transition-colors"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </FormField>
 
         <button
