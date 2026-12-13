@@ -88,16 +88,22 @@ const WORKFLOW_STEPS = [
 
 const SAFETY_PILLARS = [
   {
+    rule: 'RULE 01',
+    control: 'Human review gate',
     title: 'People decide, AI drafts.',
     description:
       'Transcripts, summaries, and explanations remain drafts until an authorised person reviews them.',
   },
   {
+    rule: 'RULE 02',
+    control: 'Page-level citation',
     title: 'Every answer shows its page.',
     description:
       'Responses cite retrieved document pages or transcript segments and abstain when evidence is absent.',
   },
   {
+    rule: 'RULE 03',
+    control: 'Court & role RBAC',
     title: 'Private files stay private.',
     description:
       'Object storage stays unexposed and retrieval filters strictly by active user and case permissions.',
@@ -354,23 +360,46 @@ export function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
-            {PROJECT_METRICS.map((metric, idx) => (
-              <div
-                key={metric.id}
-                className={`bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--accent)] p-6 min-h-[200px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
-              >
-                {metric.value === null ? (
-                  <p className="text-base font-normal text-[var(--text-muted)]">
-                    {formatMetricValue(metric.value)}
+            {PROJECT_METRICS.map((metric, idx) => {
+              const isMeasured = metric.value !== null;
+              return (
+                <div
+                  key={metric.id}
+                  className={`bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--accent)] p-6 min-h-[224px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                    <span className="font-mono tracking-widest">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isMeasured ? 'bg-[var(--accent)]' : 'bg-[var(--border-light)]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {isMeasured ? 'Tracked' : 'Pending'}
+                    </span>
+                  </div>
+
+                  <div className="my-6">
+                    {!isMeasured ? (
+                      <p className="text-base font-normal text-[var(--text-muted)]">
+                        {formatMetricValue(metric.value)}
+                      </p>
+                    ) : (
+                      <p className="heading-editorial text-4xl sm:text-5xl text-[var(--text)]">
+                        {formatMetricValue(metric.value)}
+                      </p>
+                    )}
+                  </div>
+
+                  <p className="border-t border-[var(--border)] pt-4 text-sm text-[var(--text-muted)]">
+                    {metric.label}
                   </p>
-                ) : (
-                  <p className="heading-editorial text-4xl sm:text-5xl text-[var(--text)]">
-                    {formatMetricValue(metric.value)}
-                  </p>
-                )}
-                <p className="mt-6 text-sm text-[var(--text-muted)]">{metric.label}</p>
-              </div>
-            ))}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -442,14 +471,28 @@ export function LandingPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
             {SAFETY_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="space-y-4 border-t border-[var(--border)] pt-6">
-                <span className="block text-3xl font-serif leading-none text-[var(--accent)]" aria-hidden="true">
-                  “
-                </span>
-                <h3 className="heading-editorial text-2xl text-[var(--text)]">{pillar.title}</h3>
-                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{pillar.description}</p>
+              <div
+                key={pillar.title}
+                className="grid grid-cols-1 md:grid-cols-12 gap-6 p-8 border-l-2 border-l-[var(--accent)] items-start"
+              >
+                <div className="md:col-span-5 space-y-2">
+                  <span className="block font-mono text-xs tracking-widest text-[var(--accent)]">
+                    {pillar.rule}
+                  </span>
+                  <h3 className="heading-editorial text-2xl sm:text-3xl text-[var(--text)]">
+                    {pillar.title}
+                  </h3>
+                </div>
+                <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                  <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-xl">
+                    {pillar.description}
+                  </p>
+                  <span className="shrink-0 self-start border border-[var(--border-light)] bg-[var(--bg)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]">
+                    {pillar.control}
+                  </span>
+                </div>
               </div>
             ))}
           </div>
