@@ -10,7 +10,27 @@ declare module 'express-serve-static-core' {
   }
 }
 
+const AUTH_CACHE_TTL_MS = 15_000;
+const authUserCache = new Map<string, { value: AuthUserDTO | null; expiresAt: number }>();
+
+export function invalidateAuthUserCache(userId?: string): void {
+  if (userId) {
+    authUserCache.delete(userId);
+    return;
+  }
+  authUserCache.clear();
+}
+
 export async function resolveAuthUser(userId: string): Promise<AuthUserDTO | null> {
+  const useCache = process.env.NODE_ENV !== 'test';
+  const now = Date.now();
+  if (useCache) {
+    const cached = authUserCache.get(userId);
+    if (cached && cached.expiresAt > now) {
+      return cached.value;
+    }
+  }
+
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -24,11 +44,12 @@ export async function resolveAuthUser(userId: string): Promise<AuthUserDTO | nul
   });
 
   if (!user || user.status !== 'active') {
+    if (useCache) authUserCache.set(userId, { value: null, expiresAt: now + AUTH_CACHE_TTL_MS });
     return null;
   }
 
   if (user.globalRole !== 'NONE') {
-    return {
+    const resolved: AuthUserDTO = {
       id: user.id,
       name: user.name,
       email: user.email,
@@ -38,14 +59,17 @@ export async function resolveAuthUser(userId: string): Promise<AuthUserDTO | nul
       preferredLanguage: user.preferredLanguage,
       status: user.status,
     };
+    if (useCache) authUserCache.set(userId, { value: resolved, expiresAt: now + AUTH_CACHE_TTL_MS });
+    return resolved;
   }
 
   const courtRole = user.userCourtRoles[0];
   if (!courtRole || courtRole.court.status !== 'active') {
+    if (useCache) authUserCache.set(userId, { value: null, expiresAt: now + AUTH_CACHE_TTL_MS });
     return null;
   }
 
-  return {
+  const resolved: AuthUserDTO = {
     id: user.id,
     name: user.name,
     email: user.email,
@@ -55,6 +79,8 @@ export async function resolveAuthUser(userId: string): Promise<AuthUserDTO | nul
     preferredLanguage: user.preferredLanguage,
     status: user.status,
   };
+  if (useCache) authUserCache.set(userId, { value: resolved, expiresAt: now + AUTH_CACHE_TTL_MS });
+  return resolved;
 }
 
 export async function requireAuth(req: Request, _res: Response, next: NextFunction): Promise<void> {

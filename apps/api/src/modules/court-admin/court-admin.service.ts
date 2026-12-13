@@ -7,6 +7,7 @@ import type {
   PaginationMeta,
 } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
+import { invalidateAuthUserCache } from '../../middleware/auth.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../utils/errors.js';
 import { listAuditLogs, recordAudit } from '../audit/audit.service.js';
 
@@ -204,6 +205,8 @@ export async function setCourtUserStatus(
 
     return updatedUser;
   });
+
+  invalidateAuthUserCache(targetUserId);
 
   return {
     id: updated.id,

@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import type { CourtDTO, PaginationMeta, SuperAdminDashboardDTO } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
+import { invalidateAuthUserCache } from '../../middleware/auth.js';
 import { ConflictError, NotFoundError } from '../../utils/errors.js';
 import { listAuditLogs, recordAudit } from '../audit/audit.service.js';
 import type { CreateCourtInput, UpdateCourtInput } from './courts.schemas.js';
@@ -240,6 +241,7 @@ export async function deactivateCourt(
     return court;
   });
 
+  invalidateAuthUserCache();
   return mapCourt(deactivated);
 }
 
@@ -277,5 +279,6 @@ export async function activateCourt(
     return court;
   });
 
+  invalidateAuthUserCache();
   return mapCourt(activated);
 }
