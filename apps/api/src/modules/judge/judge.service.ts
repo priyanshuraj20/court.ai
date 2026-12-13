@@ -83,7 +83,7 @@ export async function assertJudgeCanAccessCase(
   };
 }
 
-function mapTranscript(row: {
+export function mapTranscript(row: {
   id: string;
   hearingId: string;
   courtId: string;
@@ -133,7 +133,7 @@ function mapTranscript(row: {
   };
 }
 
-function mapSummary(row: {
+export function mapSummary(row: {
   id: string;
   sourceType: SummaryDTO['sourceType'];
   sourceId: string;

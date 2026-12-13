@@ -123,9 +123,11 @@ export function LandingPage() {
         ? '/court-admin/dashboard'
         : user?.role === 'COURT_STAFF'
           ? '/court-staff/dashboard'
-          : user
-            ? '/portal-pending'
-            : '/login';
+          : user?.role === 'JUDGE'
+            ? '/judge/dashboard'
+            : user
+              ? '/portal-pending'
+              : '/login';
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--text)]">

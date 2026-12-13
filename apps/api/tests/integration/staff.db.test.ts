@@ -1,9 +1,10 @@
 import type express from 'express';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { prisma } from '../../src/config/db.js';
 import { getDocumentIngestionQueue } from '../../src/config/queue.js';
+import * as aiClient from '../../src/modules/ai-gateway/ai-gateway.client.js';
 import { hashPassword } from '../../src/utils/crypto.js';
 
 const hasLiveDb = Boolean(process.env.RUN_DB_INTEGRATION_TESTS === 'true');
@@ -296,6 +297,28 @@ describe.skipIf(!hasLiveDb)('Court Staff PostgreSQL, MinIO & BullMQ Integration'
     expect(storedRow?.storageProvider).toBe('minio');
 
     // Run BullMQ worker briefly to verify queued -> ready transition against MinIO + Redis
+    const aiSpy = vi.spyOn(aiClient, 'ingestDocumentInAiService').mockResolvedValue({
+      page_count: 1,
+      pages: [
+        {
+          page_number: 1,
+          extracted_text: 'Plaint Petition test text',
+          extraction_method: 'selectable',
+          confidence: 1.0,
+        },
+      ],
+      chunks: [
+        {
+          page_number: 1,
+          chunk_index: 0,
+          char_start: 0,
+          char_end: 25,
+          content: 'Plaint Petition test text',
+          vector_id: 'vec-test-1',
+        },
+      ],
+      embedding_model: 'gemini-embedding-001',
+    });
     const { startDocumentIngestionWorker } = await import('../../src/worker.js');
     const worker = startDocumentIngestionWorker();
     for (let i = 0; i < 30; i += 1) {
@@ -304,6 +327,7 @@ describe.skipIf(!hasLiveDb)('Court Staff PostgreSQL, MinIO & BullMQ Integration'
       await new Promise((r) => setTimeout(r, 150));
     }
     await worker.close();
+    aiSpy.mockRestore();
     const readyRow = await prisma.document.findUnique({ where: { id: uploadedDocId } });
     expect(readyRow?.status).toBe('ready');
 
@@ -328,5 +352,5 @@ describe.skipIf(!hasLiveDb)('Court Staff PostgreSQL, MinIO & BullMQ Integration'
     expect(dash.body.data.court.id).toBe(courtAId);
     expect(dash.body.data.counts.totalCases).toBe(5);
     expect(dash.body.data.counts.upcomingHearings).toBe(1);
-  });
+  }, 15_000);
 });

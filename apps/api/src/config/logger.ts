@@ -29,6 +29,8 @@ export const logger = pino({
       '*.SMTP_PASS',
       '*.smtpPass',
       '*.pass',
+      '*.INTERNAL_SERVICE_TOKEN',
+      '*.GROQ_API_KEY',
     ],
     censor: '[REDACTED]',
   },

@@ -13,3 +13,8 @@ apps/web/.vite/
 .DS_Store
 Thumbs.db
 .neon
+.venv/
+services/ai-service/.venv/
+__pycache__/
+.pytest_cache/
+*.pyc

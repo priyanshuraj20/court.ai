@@ -2,10 +2,13 @@ import { Worker } from 'bullmq';
 import { prisma } from './config/db.js';
 import { logger } from './config/logger.js';
 import {
+  AUDIO_TRANSCRIPTION_QUEUE,
   DOCUMENT_INGESTION_QUEUE,
   getRedisConnectionOptions,
+  type AudioTranscriptionJobData,
   type DocumentIngestionJobData,
 } from './config/queue.js';
+import { processAudioTranscriptionJob } from './workers/audio-transcription.processor.js';
 import { processDocumentIngestionJob } from './workers/document-ingestion.processor.js';
 
 export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData> {
@@ -15,7 +18,6 @@ export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData>
     {
       connection: getRedisConnectionOptions(),
       concurrency: 2,
-      // Reduce idle Redis polling commands on managed free-tier Redis (e.g. Upstash)
       drainDelay: 30_000,
       stalledInterval: 60_000,
     },
@@ -31,7 +33,28 @@ export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData>
   return worker;
 }
 
-// Allow running as standalone worker process: `tsx src/worker.ts`
+export function startAudioTranscriptionWorker(): Worker<AudioTranscriptionJobData> {
+  const worker = new Worker<AudioTranscriptionJobData>(
+    AUDIO_TRANSCRIPTION_QUEUE,
+    processAudioTranscriptionJob,
+    {
+      connection: getRedisConnectionOptions(),
+      concurrency: 2,
+      drainDelay: 30_000,
+      stalledInterval: 60_000,
+    },
+  );
+
+  worker.on('failed', (job, err) => {
+    logger.error(
+      { jobId: job?.id, transcriptId: job?.data?.transcriptId, err },
+      'Audio transcription job failed',
+    );
+  });
+
+  return worker;
+}
+
 const isDirectExecution =
   process.argv[1]?.endsWith('worker.ts') || process.argv[1]?.endsWith('worker.js');
 
@@ -39,10 +62,11 @@ if (isDirectExecution) {
   prisma
     .$connect()
     .then(() => {
-      const worker = startDocumentIngestionWorker();
-      logger.info('COURT AI standalone BullMQ worker started');
+      const docWorker = startDocumentIngestionWorker();
+      const audioWorker = startAudioTranscriptionWorker();
+      logger.info('COURT AI standalone BullMQ workers started (documents + audio)');
       const shutdown = async () => {
-        await worker.close();
+        await Promise.all([docWorker.close(), audioWorker.close()]);
         await prisma.$disconnect();
         process.exit(0);
       };
@@ -50,7 +74,7 @@ if (isDirectExecution) {
       process.on('SIGTERM', shutdown);
     })
     .catch((err) => {
-      logger.error({ err }, 'Failed to start BullMQ worker');
+      logger.error({ err }, 'Failed to start BullMQ workers');
       process.exit(1);
     });
 }

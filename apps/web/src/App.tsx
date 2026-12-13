@@ -11,6 +11,12 @@ import { CourtAdminLayout } from './features/court-admin/CourtAdminLayout';
 import { CourtAuditLogsPage } from './features/court-admin/CourtAuditLogsPage';
 import { CourtUsersPage } from './features/court-admin/CourtUsersPage';
 import { LicensesPage } from './features/court-admin/LicensesPage';
+import { JudgeCaseDetailPage } from './features/judge/JudgeCaseDetailPage';
+import { JudgeCasesPage } from './features/judge/JudgeCasesPage';
+import { JudgeDashboardPage } from './features/judge/JudgeDashboardPage';
+import { JudgeHearingWorkspacePage } from './features/judge/JudgeHearingWorkspacePage';
+import { JudgeHearingsPage } from './features/judge/JudgeHearingsPage';
+import { JudgeLayout } from './features/judge/JudgeLayout';
 import { LandingPage } from './features/landing/LandingPage';
 import { CaseDetailPage } from './features/staff/CaseDetailPage';
 import { CasesPage } from './features/staff/CasesPage';
@@ -105,6 +111,21 @@ export function App() {
               <Route path="cases" element={<CasesPage />} />
               <Route path="cases/:id" element={<CaseDetailPage />} />
               <Route path="hearings" element={<HearingsPage />} />
+            </Route>
+
+            <Route
+              path="/judge"
+              element={
+                <RoleGuard allowed={['JUDGE']}>
+                  <JudgeLayout />
+                </RoleGuard>
+              }
+            >
+              <Route path="dashboard" element={<JudgeDashboardPage />} />
+              <Route path="cases" element={<JudgeCasesPage />} />
+              <Route path="cases/:id" element={<JudgeCaseDetailPage />} />
+              <Route path="hearings" element={<JudgeHearingsPage />} />
+              <Route path="hearings/:id" element={<JudgeHearingWorkspacePage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

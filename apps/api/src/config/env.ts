@@ -45,6 +45,9 @@ const envSchema = z.object({
     .default('true')
     .transform((v) => v === 'true'),
   MAX_UPLOAD_MB: z.coerce.number().int().positive().max(100).default(25),
+  MAX_AUDIO_UPLOAD_MB: z.coerce.number().int().positive().max(200).default(50),
+  AI_SERVICE_URL: z.string().url().default('http://localhost:8000'),
+  INTERNAL_SERVICE_TOKEN: z.string().optional().default(''),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

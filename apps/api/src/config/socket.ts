@@ -1,6 +1,6 @@
 import type { Server as HttpServer } from 'node:http';
 import { Server as SocketIOServer } from 'socket.io';
-import type { DocumentStatus } from '@court-ai/shared-types';
+import type { DocumentStatus, TranscriptStatus } from '@court-ai/shared-types';
 import { getEnv } from './env.js';
 import { logger } from './logger.js';
 import { verifyAccessToken } from '../utils/crypto.js';
@@ -11,6 +11,14 @@ export interface DocumentStatusEvent {
   documentId: string;
   caseId: string | null;
   status: DocumentStatus;
+  attemptCount: number;
+  errorMessageSafe: string | null;
+}
+
+export interface TranscriptStatusEvent {
+  transcriptId: string;
+  hearingId: string;
+  status: TranscriptStatus;
   attemptCount: number;
   errorMessageSafe: string | null;
 }
@@ -58,6 +66,11 @@ export function initSocketServer(httpServer: HttpServer): SocketIOServer {
 export function emitDocumentStatus(courtId: string | null, payload: DocumentStatusEvent): void {
   if (!io || !courtId) return;
   io.to(`court:${courtId}`).emit('document:status', payload);
+}
+
+export function emitTranscriptStatus(courtId: string | null, payload: TranscriptStatusEvent): void {
+  if (!io || !courtId) return;
+  io.to(`court:${courtId}`).emit('hearing:transcript-status', payload);
 }
 
 export async function closeSocketServer(): Promise<void> {
