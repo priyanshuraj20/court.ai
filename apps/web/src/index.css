@@ -41,3 +41,59 @@ body {
     scroll-behavior: auto;
   }
 }
+
+.cr-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  border: 2px solid #0D0A08;
+  background-color: #D4574A;
+  color: #FFF8F0;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.cr-marker.is-active,
+.cr-marker:hover,
+.cr-marker:focus-visible {
+  background-color: #E36B5D;
+  box-shadow: 0 0 22px rgba(212, 87, 74, 0.85);
+  outline: none;
+}
+
+.cr-marker.is-selected {
+  box-shadow: 0 0 0 3px rgba(243, 236, 221, 0.45), 0 0 24px rgba(212, 87, 74, 0.9);
+}
+
+.cr-tip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background-color: #16110D;
+  border: 1px solid #4A3F33;
+  color: #F3ECDD;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.cr-marker:hover .cr-tip,
+.cr-marker:focus-visible .cr-tip,
+.cr-marker.is-selected .cr-tip {
+  opacity: 1;
+}

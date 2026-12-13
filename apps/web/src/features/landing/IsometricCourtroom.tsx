@@ -1,127 +1,116 @@
-import { useState } from 'react';
+import { RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import {
+  createCourtroom,
+  DEFAULT_STATIONS,
+  type CourtroomController,
+} from './courtroomScene';
 
-interface Hotspot {
-  id: string;
-  label: string;
-  shortName: string;
-  role: string;
-  detail: string;
-  top: string;
-  left: string;
-}
-
-const HOTSPOTS: Hotspot[] = [
-  {
-    id: 'judge',
-    label: '01',
-    shortName: 'Judge',
-    role: 'Judge Bench',
-    detail: 'Reviews assigned cases, hearing audio, timestamped transcripts, and cited summaries.',
-    top: '34%',
-    left: '37%',
-  },
-  {
-    id: 'staff',
-    label: '02',
-    shortName: 'Staff',
-    role: 'Court Staff Desk',
-    detail: 'Registers cases, schedules hearings, updates timelines, and uploads private PDFs.',
-    top: '51%',
-    left: '43%',
-  },
-  {
-    id: 'archive',
-    label: '03',
-    shortName: 'Archive',
-    role: 'Case Archive & OCR',
-    detail: 'Extracts text and OCRs scanned bundles while preserving exact page numbers.',
-    top: '44%',
-    left: '64%',
-  },
-  {
-    id: 'citizen',
-    label: '04',
-    shortName: 'Litigant',
-    role: 'Litigant Gallery',
-    detail: 'Receives public-safe case status, next hearing dates, and plain-language explanations.',
-    top: '74%',
-    left: '55%',
-  },
-];
+const STATION_IDS = [1, 2, 3, 4] as const;
 
 export function IsometricCourtroom() {
-  const [activeId, setActiveId] = useState<string>('judge');
-  const active = HOTSPOTS.find((h) => h.id === activeId) ?? HOTSPOTS[0]!;
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const controllerRef = useRef<CourtroomController | null>(null);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [hoveredId, setHoveredId] = useState<number | null>(null);
+  const [webglError, setWebglError] = useState(false);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    let ctrl: CourtroomController | null = null;
+    try {
+      ctrl = createCourtroom(THREE, el, {
+        stations: DEFAULT_STATIONS,
+        showFlow: true,
+        onSelect: (id) => setSelectedId(id),
+        onHover: (id) => setHoveredId(id),
+      });
+      controllerRef.current = ctrl;
+    } catch {
+      setWebglError(true);
+    }
+
+    return () => {
+      controllerRef.current = null;
+      ctrl?.dispose();
+    };
+  }, []);
+
+  const activeId = selectedId ?? hoveredId ?? 2;
+  const active = DEFAULT_STATIONS[activeId] ?? DEFAULT_STATIONS[2]!;
+
+  const handleSelectStation = (id: number) => {
+    const next = selectedId === id ? null : id;
+    controllerRef.current?.select(next);
+    setSelectedId(next);
+  };
 
   return (
     <div className="space-y-6">
-      <div className="relative mx-auto max-w-[960px] overflow-hidden bg-black">
-        <img
-          src="/photos/courtroom-isometric.jpg"
-          alt="3D isometric courtroom illustration showing the Judge bench, Court Staff desks, Lawyers at podiums, filing cabinets, and public gallery"
-          className="w-full h-auto object-contain select-none brightness-105 contrast-115"
-          style={{
-            WebkitMaskImage:
-              'radial-gradient(ellipse 76% 74% at 50% 50%, black 56%, transparent 98%)',
-            maskImage:
-              'radial-gradient(ellipse 76% 74% at 50% 50%, black 56%, transparent 98%)',
-          }}
-        />
+      <div className="relative mx-auto max-w-[1060px] h-[420px] sm:h-[520px] overflow-hidden bg-[var(--bg)]">
+        {webglError ? (
+          <div className="flex h-full items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-muted)]">
+            Interactive 3D courtroom requires WebGL support.
+          </div>
+        ) : (
+          <div ref={containerRef} className="relative h-full w-full" />
+        )}
 
-        {/* Interactive hotspot pins positioned on the 3D courtroom stations */}
-        {HOTSPOTS.map((spot) => {
-          const isSelected = spot.id === activeId;
-          return (
-            <button
-              key={spot.id}
-              type="button"
-              onClick={() => setActiveId(spot.id)}
-              onMouseEnter={() => setActiveId(spot.id)}
-              aria-label={`${spot.role}: ${spot.detail}`}
-              style={{ top: spot.top, left: spot.left }}
-              className="absolute -translate-x-1/2 -translate-y-1/2 group focus:outline-none"
-            >
-              <span
-                className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black text-[11px] font-semibold transition-transform ${
-                  isSelected
-                    ? 'scale-115 bg-[var(--accent)] text-[var(--text)] shadow-[0_0_24px_rgba(212,87,74,0.85)]'
-                    : 'bg-[var(--accent)]/85 text-[var(--text)] hover:scale-110 hover:bg-[var(--accent-hover)]'
-                }`}
-              >
-                {spot.label}
-              </span>
-            </button>
-          );
-        })}
+        {selectedId !== null ? (
+          <button
+            type="button"
+            onClick={() => {
+              controllerRef.current?.resetView();
+              setSelectedId(null);
+            }}
+            className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-full border border-[var(--border-light)] bg-[rgba(13,10,8,0.78)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Reset view
+          </button>
+        ) : (
+          <span className="pointer-events-none absolute right-4 bottom-3 text-[11px] text-[var(--text-muted)]">
+            Drag to rotate · Click a station to zoom
+          </span>
+        )}
       </div>
 
       {/* Interactive station caption bar */}
       <div className="mx-auto max-w-4xl border-t border-[var(--border)] pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-semibold text-[var(--text)]">
-            {active.label}
+        <div className="flex items-start gap-3.5">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-semibold text-[var(--on-accent)]">
+            {String(active.num).padStart(2, '0')}
           </span>
           <div>
-            <p className="text-sm font-medium text-[var(--text)]">{active.role}</p>
-            <p className="text-xs text-[var(--text-muted)]">{active.detail}</p>
+            <p className="text-sm font-medium text-[var(--text)]">{active.title}</p>
+            <p className="text-xs text-[var(--text-muted)]">{active.text}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {HOTSPOTS.map((spot) => (
-            <button
-              key={spot.id}
-              type="button"
-              onClick={() => setActiveId(spot.id)}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors ${
-                spot.id === activeId
-                  ? 'bg-[var(--accent)] text-[var(--on-accent)] font-medium'
-                  : 'border border-[var(--border-light)] text-[var(--text-muted)] hover:border-[var(--text)]'
-              }`}
-            >
-              {spot.shortName}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {STATION_IDS.map((id) => {
+            const st = DEFAULT_STATIONS[id]!;
+            const isActive = (selectedId ?? activeId) === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => handleSelectStation(id)}
+                className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors ${
+                  isActive
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] font-medium'
+                    : 'border border-[var(--border-light)] text-[var(--text-muted)] hover:border-[var(--text)]'
+                }`}
+              >
+                {st.title}
+              </button>
+            );
+          })}
         </div>
       </div>
     </div>
