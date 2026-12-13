@@ -7,7 +7,7 @@ import type {
   NotificationDTO,
   TrackedCaseDTO,
 } from '@court-ai/shared-types';
-import { apiRequest, getAccessToken } from '../../lib/api-client';
+import { apiRequest, fetchWithAuth } from '../../lib/api-client';
 
 export async function listTrackedCases(): Promise<TrackedCaseDTO[]> {
   const res = await apiRequest<TrackedCaseDTO[]>('/citizen/tracked-cases');
@@ -56,12 +56,9 @@ export async function uploadCitizenDocument(params: {
   form.append('title', params.title);
   form.append('file', params.file);
 
-  const token = getAccessToken();
-  const base = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-  const res = await fetch(`${base}/citizen/documents`, {
+  const res = await fetchWithAuth('/citizen/documents', {
     method: 'POST',
-    credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    skipJsonContentType: true,
     body: form,
   });
 

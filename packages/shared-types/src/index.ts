@@ -110,6 +110,8 @@ export interface CreateInvitationRequestDTO {
 
 export interface EmailDeliveryStatusDTO {
   sent: boolean;
+  queued?: boolean;
+  status?: 'disabled' | 'queued' | 'sending' | 'sent' | 'failed';
   provider: 'disabled' | 'smtp';
   reason?: string;
 }

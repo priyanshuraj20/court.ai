@@ -1,5 +1,5 @@
 import { Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CourtLogo } from '../../components/CourtLogo';
 import { formatMetricValue, PROJECT_METRICS } from '../../content/metrics';
@@ -11,7 +11,10 @@ import {
   SafeImage,
 } from './FrictionIllustrations';
 import { WorkflowScreenPreview } from './WorkflowScreenPreview';
-import { IsometricCourtroom } from './IsometricCourtroom';
+
+const IsometricCourtroom = lazy(() =>
+  import('./IsometricCourtroom').then((m) => ({ default: m.IsometricCourtroom })),
+);
 
 const FRICTIONS = [
   {
@@ -304,7 +307,13 @@ export function LandingPage() {
       {/* 2B. COURTROOM ILLUSTRATION (interactive Three.js isometric courtroom) */}
       <section className="bg-[var(--bg)] text-[var(--text)] pb-24">
         <div className="mx-auto max-w-[1320px] px-6">
-          <IsometricCourtroom />
+          <Suspense
+            fallback={
+              <div className="h-[460px] w-full rounded-xl bg-[var(--surface)] animate-pulse" />
+            }
+          >
+            <IsometricCourtroom />
+          </Suspense>
         </div>
       </section>
 

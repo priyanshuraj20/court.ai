@@ -57,9 +57,62 @@ async function issueSession(user: AuthUserDTO, familyId?: string): Promise<AuthS
   };
 }
 
+function buildAuthUserFromRecord(user: {
+  id: string;
+  name: string;
+  email: string;
+  status: string;
+  globalRole: 'NONE' | 'SUPER_ADMIN' | 'LAWYER' | 'CITIZEN';
+  preferredLanguage: AuthUserDTO['preferredLanguage'];
+  userCourtRoles: Array<{
+    courtId: string;
+    role: AuthUserDTO['role'];
+    court: { name: string; status: string };
+  }>;
+}): AuthUserDTO | null {
+  if (user.status !== 'active') return null;
+
+  if (user.globalRole !== 'NONE') {
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.globalRole,
+      courtId: null,
+      courtName: null,
+      preferredLanguage: user.preferredLanguage,
+      status: user.status,
+    };
+  }
+
+  const courtRole = user.userCourtRoles[0];
+  if (!courtRole || courtRole.court.status !== 'active') {
+    return null;
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: courtRole.role,
+    courtId: courtRole.courtId,
+    courtName: courtRole.court.name,
+    preferredLanguage: user.preferredLanguage,
+    status: user.status,
+  };
+}
+
 export async function login(input: LoginInput, correlationId?: string): Promise<AuthSessionWithRefresh> {
   const userRecord = await prisma.user.findFirst({
     where: { email: { equals: input.email.trim(), mode: 'insensitive' } },
+    include: {
+      userCourtRoles: {
+        where: { status: 'active' },
+        include: { court: true },
+        orderBy: { createdAt: 'asc' },
+        take: 1,
+      },
+    },
   });
 
   if (!userRecord) {
@@ -75,21 +128,22 @@ export async function login(input: LoginInput, correlationId?: string): Promise<
     throw new ForbiddenError('Your account has been deactivated');
   }
 
-  const authUser = await resolveAuthUser(userRecord.id);
+  const authUser = buildAuthUserFromRecord(userRecord);
   if (!authUser) {
     throw new ForbiddenError('Your court organisation or role is currently inactive');
   }
 
-  const result = await issueSession(authUser);
-
-  await recordAudit({
-    actorId: authUser.id,
-    courtId: authUser.courtId,
-    action: 'AUTH_LOGIN',
-    targetType: 'user',
-    targetId: authUser.id,
-    correlationId,
-  });
+  const [result] = await Promise.all([
+    issueSession(authUser),
+    recordAudit({
+      actorId: authUser.id,
+      courtId: authUser.courtId,
+      action: 'AUTH_LOGIN',
+      targetType: 'user',
+      targetId: authUser.id,
+      correlationId,
+    }),
+  ]);
 
   return result;
 }
@@ -100,7 +154,21 @@ export async function refreshSession(rawRefreshToken: string | undefined): Promi
   }
 
   const tokenHash = hashToken(rawRefreshToken);
-  const existing = await prisma.refreshToken.findUnique({ where: { tokenHash } });
+  const existing = await prisma.refreshToken.findUnique({
+    where: { tokenHash },
+    include: {
+      user: {
+        include: {
+          userCourtRoles: {
+            where: { status: 'active' },
+            include: { court: true },
+            orderBy: { createdAt: 'asc' },
+            take: 1,
+          },
+        },
+      },
+    },
+  });
 
   if (!existing) {
     throw new UnauthorizedError('Invalid refresh token');
@@ -119,7 +187,7 @@ export async function refreshSession(rawRefreshToken: string | undefined): Promi
     throw new UnauthorizedError('Refresh token expired');
   }
 
-  const authUser = await resolveAuthUser(existing.userId);
+  const authUser = buildAuthUserFromRecord(existing.user);
   if (!authUser) {
     await prisma.refreshToken.updateMany({
       where: { familyId: existing.familyId, revokedAt: null },

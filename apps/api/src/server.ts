@@ -4,7 +4,11 @@ import { getEnv } from './config/env.js';
 import { logger } from './config/logger.js';
 import { closeDocumentIngestionQueue } from './config/queue.js';
 import { closeSocketServer, initSocketServer } from './config/socket.js';
-import { startDocumentIngestionWorker } from './worker.js';
+import {
+  startAudioTranscriptionWorker,
+  startDocumentIngestionWorker,
+  startEmailDeliveryWorker,
+} from './worker.js';
 
 async function start(): Promise<void> {
   const env = getEnv();
@@ -16,13 +20,18 @@ async function start(): Promise<void> {
   });
 
   initSocketServer(server);
-  const worker = env.NODE_ENV !== 'test' ? startDocumentIngestionWorker() : null;
+  const workers =
+    env.NODE_ENV !== 'test'
+      ? [
+          startDocumentIngestionWorker(),
+          startAudioTranscriptionWorker(),
+          startEmailDeliveryWorker(),
+        ]
+      : [];
 
   const shutdown = async () => {
     logger.info('Shutting down API server');
-    if (worker) {
-      await worker.close();
-    }
+    await Promise.all(workers.map((w) => w.close()));
     await closeDocumentIngestionQueue();
     await closeSocketServer();
     server.close(async () => {

@@ -4,12 +4,15 @@ import { logger } from './config/logger.js';
 import {
   AUDIO_TRANSCRIPTION_QUEUE,
   DOCUMENT_INGESTION_QUEUE,
+  EMAIL_DELIVERY_QUEUE,
   getRedisConnectionOptions,
   type AudioTranscriptionJobData,
   type DocumentIngestionJobData,
+  type EmailDeliveryJobData,
 } from './config/queue.js';
 import { processAudioTranscriptionJob } from './workers/audio-transcription.processor.js';
 import { processDocumentIngestionJob } from './workers/document-ingestion.processor.js';
+import { processEmailDeliveryJob } from './workers/email-delivery.processor.js';
 
 export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData> {
   const worker = new Worker<DocumentIngestionJobData>(
@@ -55,6 +58,28 @@ export function startAudioTranscriptionWorker(): Worker<AudioTranscriptionJobDat
   return worker;
 }
 
+export function startEmailDeliveryWorker(): Worker<EmailDeliveryJobData> {
+  const worker = new Worker<EmailDeliveryJobData>(
+    EMAIL_DELIVERY_QUEUE,
+    processEmailDeliveryJob,
+    {
+      connection: getRedisConnectionOptions(),
+      concurrency: 2,
+      drainDelay: 30_000,
+      stalledInterval: 60_000,
+    },
+  );
+
+  worker.on('failed', (job, err) => {
+    logger.error(
+      { jobId: job?.id, recipientRole: job?.data?.recipientRole, err },
+      'Email delivery job failed',
+    );
+  });
+
+  return worker;
+}
+
 const isDirectExecution =
   process.argv[1]?.endsWith('worker.ts') || process.argv[1]?.endsWith('worker.js');
 
@@ -64,9 +89,10 @@ if (isDirectExecution) {
     .then(() => {
       const docWorker = startDocumentIngestionWorker();
       const audioWorker = startAudioTranscriptionWorker();
-      logger.info('COURT AI standalone BullMQ workers started (documents + audio)');
+      const emailWorker = startEmailDeliveryWorker();
+      logger.info('COURT AI standalone BullMQ workers started (documents + audio + email)');
       const shutdown = async () => {
-        await Promise.all([docWorker.close(), audioWorker.close()]);
+        await Promise.all([docWorker.close(), audioWorker.close(), emailWorker.close()]);
         await prisma.$disconnect();
         process.exit(0);
       };

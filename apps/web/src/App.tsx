@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import type { AnyUserRole } from '@court-ai/shared-types';
 import { LoadingSkeleton } from './components/FeedbackStates';
@@ -8,42 +9,107 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterCitizenPage } from './features/auth/RegisterCitizenPage';
 import { RegisterLawyerPage } from './features/auth/RegisterLawyerPage';
 import { RegisterLicensePage } from './features/auth/RegisterLicensePage';
-import { CitizenAssistantPage } from './features/citizen/CitizenAssistantPage';
-import { CitizenDashboardPage } from './features/citizen/CitizenDashboardPage';
-import { CitizenDocumentsPage } from './features/citizen/CitizenDocumentsPage';
-import { CitizenLayout } from './features/citizen/CitizenLayout';
-import { CitizenNotificationsPage } from './features/citizen/CitizenNotificationsPage';
+import { LandingPage } from './features/landing/LandingPage';
 import { PublicCaseDetailPage } from './features/public/PublicCaseDetailPage';
 import { PublicCaseSearchPage } from './features/public/PublicCaseSearchPage';
-import { CourtAdminDashboardPage } from './features/court-admin/CourtAdminDashboardPage';
-import { CourtAdminLayout } from './features/court-admin/CourtAdminLayout';
-import { CourtAuditLogsPage } from './features/court-admin/CourtAuditLogsPage';
-import { CourtUsersPage } from './features/court-admin/CourtUsersPage';
-import { LicensesPage } from './features/court-admin/LicensesPage';
-import { JudgeCaseDetailPage } from './features/judge/JudgeCaseDetailPage';
-import { JudgeCasesPage } from './features/judge/JudgeCasesPage';
-import { JudgeDashboardPage } from './features/judge/JudgeDashboardPage';
-import { JudgeHearingWorkspacePage } from './features/judge/JudgeHearingWorkspacePage';
-import { JudgeHearingsPage } from './features/judge/JudgeHearingsPage';
-import { JudgeLayout } from './features/judge/JudgeLayout';
-import { LandingPage } from './features/landing/LandingPage';
-import { LawyerCaseDetailPage } from './features/lawyer/LawyerCaseDetailPage';
-import { LawyerCasesPage } from './features/lawyer/LawyerCasesPage';
-import { LawyerDashboardPage } from './features/lawyer/LawyerDashboardPage';
-import { LawyerDocumentsPage } from './features/lawyer/LawyerDocumentsPage';
-import { LawyerLayout } from './features/lawyer/LawyerLayout';
-import { CaseDetailPage } from './features/staff/CaseDetailPage';
-import { CasesPage } from './features/staff/CasesPage';
-import { HearingsPage } from './features/staff/HearingsPage';
-import { StaffDashboardPage } from './features/staff/StaffDashboardPage';
-import { StaffLayout } from './features/staff/StaffLayout';
-import { AuditLogsPage } from './features/super-admin/AuditLogsPage';
-import { CourtsPage } from './features/super-admin/CourtsPage';
-import { InvitationsPage } from './features/super-admin/InvitationsPage';
-import { LawyerVerificationPage } from './features/super-admin/LawyerVerificationPage';
-import { SuperAdminDashboardPage } from './features/super-admin/SuperAdminDashboardPage';
-import { SuperAdminLayout } from './features/super-admin/SuperAdminLayout';
 import { AuthProvider, useAuth } from './lib/auth-context';
+
+const CitizenAssistantPage = lazy(() =>
+  import('./features/citizen/CitizenAssistantPage').then((m) => ({ default: m.CitizenAssistantPage })),
+);
+const CitizenDashboardPage = lazy(() =>
+  import('./features/citizen/CitizenDashboardPage').then((m) => ({ default: m.CitizenDashboardPage })),
+);
+const CitizenDocumentsPage = lazy(() =>
+  import('./features/citizen/CitizenDocumentsPage').then((m) => ({ default: m.CitizenDocumentsPage })),
+);
+const CitizenLayout = lazy(() =>
+  import('./features/citizen/CitizenLayout').then((m) => ({ default: m.CitizenLayout })),
+);
+const CitizenNotificationsPage = lazy(() =>
+  import('./features/citizen/CitizenNotificationsPage').then((m) => ({ default: m.CitizenNotificationsPage })),
+);
+const CourtAdminDashboardPage = lazy(() =>
+  import('./features/court-admin/CourtAdminDashboardPage').then((m) => ({ default: m.CourtAdminDashboardPage })),
+);
+const CourtAdminLayout = lazy(() =>
+  import('./features/court-admin/CourtAdminLayout').then((m) => ({ default: m.CourtAdminLayout })),
+);
+const CourtAuditLogsPage = lazy(() =>
+  import('./features/court-admin/CourtAuditLogsPage').then((m) => ({ default: m.CourtAuditLogsPage })),
+);
+const CourtUsersPage = lazy(() =>
+  import('./features/court-admin/CourtUsersPage').then((m) => ({ default: m.CourtUsersPage })),
+);
+const LicensesPage = lazy(() =>
+  import('./features/court-admin/LicensesPage').then((m) => ({ default: m.LicensesPage })),
+);
+const JudgeCaseDetailPage = lazy(() =>
+  import('./features/judge/JudgeCaseDetailPage').then((m) => ({ default: m.JudgeCaseDetailPage })),
+);
+const JudgeCasesPage = lazy(() =>
+  import('./features/judge/JudgeCasesPage').then((m) => ({ default: m.JudgeCasesPage })),
+);
+const JudgeDashboardPage = lazy(() =>
+  import('./features/judge/JudgeDashboardPage').then((m) => ({ default: m.JudgeDashboardPage })),
+);
+const JudgeHearingWorkspacePage = lazy(() =>
+  import('./features/judge/JudgeHearingWorkspacePage').then((m) => ({ default: m.JudgeHearingWorkspacePage })),
+);
+const JudgeHearingsPage = lazy(() =>
+  import('./features/judge/JudgeHearingsPage').then((m) => ({ default: m.JudgeHearingsPage })),
+);
+const JudgeLayout = lazy(() =>
+  import('./features/judge/JudgeLayout').then((m) => ({ default: m.JudgeLayout })),
+);
+const LawyerCaseDetailPage = lazy(() =>
+  import('./features/lawyer/LawyerCaseDetailPage').then((m) => ({ default: m.LawyerCaseDetailPage })),
+);
+const LawyerCasesPage = lazy(() =>
+  import('./features/lawyer/LawyerCasesPage').then((m) => ({ default: m.LawyerCasesPage })),
+);
+const LawyerDashboardPage = lazy(() =>
+  import('./features/lawyer/LawyerDashboardPage').then((m) => ({ default: m.LawyerDashboardPage })),
+);
+const LawyerDocumentsPage = lazy(() =>
+  import('./features/lawyer/LawyerDocumentsPage').then((m) => ({ default: m.LawyerDocumentsPage })),
+);
+const LawyerLayout = lazy(() =>
+  import('./features/lawyer/LawyerLayout').then((m) => ({ default: m.LawyerLayout })),
+);
+const CaseDetailPage = lazy(() =>
+  import('./features/staff/CaseDetailPage').then((m) => ({ default: m.CaseDetailPage })),
+);
+const CasesPage = lazy(() =>
+  import('./features/staff/CasesPage').then((m) => ({ default: m.CasesPage })),
+);
+const HearingsPage = lazy(() =>
+  import('./features/staff/HearingsPage').then((m) => ({ default: m.HearingsPage })),
+);
+const StaffDashboardPage = lazy(() =>
+  import('./features/staff/StaffDashboardPage').then((m) => ({ default: m.StaffDashboardPage })),
+);
+const StaffLayout = lazy(() =>
+  import('./features/staff/StaffLayout').then((m) => ({ default: m.StaffLayout })),
+);
+const AuditLogsPage = lazy(() =>
+  import('./features/super-admin/AuditLogsPage').then((m) => ({ default: m.AuditLogsPage })),
+);
+const CourtsPage = lazy(() =>
+  import('./features/super-admin/CourtsPage').then((m) => ({ default: m.CourtsPage })),
+);
+const InvitationsPage = lazy(() =>
+  import('./features/super-admin/InvitationsPage').then((m) => ({ default: m.InvitationsPage })),
+);
+const LawyerVerificationPage = lazy(() =>
+  import('./features/super-admin/LawyerVerificationPage').then((m) => ({ default: m.LawyerVerificationPage })),
+);
+const SuperAdminDashboardPage = lazy(() =>
+  import('./features/super-admin/SuperAdminDashboardPage').then((m) => ({ default: m.SuperAdminDashboardPage })),
+);
+const SuperAdminLayout = lazy(() =>
+  import('./features/super-admin/SuperAdminLayout').then((m) => ({ default: m.SuperAdminLayout })),
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -77,7 +143,16 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <Routes>
+          <Suspense
+            fallback={
+              <div className="min-h-screen flex items-center justify-center p-8">
+                <div className="w-full max-w-md">
+                  <LoadingSkeleton rows={3} />
+                </div>
+              </div>
+            }
+          >
+            <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/cases" element={<PublicCaseSearchPage />} />
             <Route path="/cases/:id" element={<PublicCaseDetailPage />} />
@@ -177,7 +252,8 @@ export function App() {
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

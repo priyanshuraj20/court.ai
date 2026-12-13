@@ -2,12 +2,13 @@ import type { Prisma } from '@prisma/client';
 import type {
   CourtInvitationDTO,
   CreateInvitationResponseDTO,
+  EmailDeliveryStatusDTO,
   InvitationStatus,
   PaginationMeta,
 } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
 import { getEnv } from '../../config/env.js';
-import { sendOnboardingEmail } from '../../config/mailer.js';
+import { enqueueEmailDelivery } from '../../config/queue.js';
 import { generateRandomToken, hashToken } from '../../utils/crypto.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
@@ -95,15 +96,31 @@ export async function createCourtAdminInvitation(
   const env = getEnv();
   const inviteUrl = `${env.APP_BASE_URL}/accept-invitation?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
 
-  const emailDelivery = await sendOnboardingEmail({
-    to: normalizedEmail,
-    recipientRole: 'COURT_ADMIN',
-    courtName: court.name,
-    actionUrl: inviteUrl,
-    oneTimeSecret: rawToken,
-    expiresAt,
-    correlationId,
-  });
+  let emailDelivery: EmailDeliveryStatusDTO;
+  if (!env.EMAIL_ENABLED) {
+    emailDelivery = { sent: false, queued: false, status: 'disabled', provider: 'disabled' };
+  } else {
+    try {
+      await enqueueEmailDelivery({
+        to: normalizedEmail,
+        recipientRole: 'COURT_ADMIN',
+        courtName: court.name,
+        actionUrl: inviteUrl,
+        oneTimeSecret: rawToken,
+        expiresAtIso: expiresAt.toISOString(),
+        correlationId,
+      });
+      emailDelivery = { sent: false, queued: true, status: 'queued', provider: 'smtp' };
+    } catch {
+      emailDelivery = {
+        sent: false,
+        queued: false,
+        status: 'failed',
+        provider: 'smtp',
+        reason: 'Email queue unavailable. Share the one-time invitation link manually.',
+      };
+    }
+  }
 
   return {
     invitation: mapInvitation(invitation),
