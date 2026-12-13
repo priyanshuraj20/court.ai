@@ -51,8 +51,8 @@ export function IsometricCourtroom() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="relative mx-auto max-w-[1060px] h-[420px] sm:h-[520px] overflow-hidden bg-[var(--bg)]">
+    <div className="space-y-4">
+      <div className="relative mx-auto w-full h-[480px] sm:h-[580px] overflow-hidden bg-transparent">
         {webglError ? (
           <div className="flex h-full items-center justify-center border border-[var(--border)] bg-[var(--surface)] text-sm text-[var(--text-muted)]">
             Interactive 3D courtroom requires WebGL support.
@@ -74,14 +74,14 @@ export function IsometricCourtroom() {
             Reset view
           </button>
         ) : (
-          <span className="pointer-events-none absolute right-4 bottom-3 text-[11px] text-[var(--text-muted)]">
+          <span className="pointer-events-none absolute right-2 bottom-2 text-[11px] text-[var(--text-muted)]">
             Drag to rotate · Click a station to zoom
           </span>
         )}
       </div>
 
       {/* Interactive station caption bar */}
-      <div className="mx-auto max-w-4xl border-t border-[var(--border)] pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="mx-auto max-w-5xl border-t border-[var(--border)] pt-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-semibold text-[var(--on-accent)]">
             {String(active.num).padStart(2, '0')}

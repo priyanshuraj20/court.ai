@@ -1152,14 +1152,14 @@ export function createCourtroom(
   };
   const EL = 0.56;
   const DIST = 40;
-  const BASE_H = 9.4;
+  const BASE_H = 8.2;
 
   function resize() {
     const w = container.clientWidth || 800;
     const h = container.clientHeight || 500;
     renderer.setSize(w, h, false);
     const asp = w / h;
-    const halfH = Math.max(BASE_H, (13.6 / asp) * 0.62);
+    const halfH = Math.max(BASE_H, (13.6 / asp) * 0.56);
     camera.userData.halfH = halfH;
     camera.userData.asp = asp;
   }

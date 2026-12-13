@@ -296,9 +296,9 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2B. COURTROOM ILLUSTRATION (ss1 placement: pure vector isometric SVG on #000000) */}
-      <section className="bg-black text-white pb-28">
-        <div className="mx-auto max-w-[1200px] px-6">
+      {/* 2B. COURTROOM ILLUSTRATION (interactive Three.js isometric courtroom) */}
+      <section className="bg-[var(--bg)] text-[var(--text)] pb-24">
+        <div className="mx-auto max-w-[1320px] px-6">
           <IsometricCourtroom />
         </div>
       </section>
