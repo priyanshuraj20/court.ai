@@ -19,7 +19,7 @@ describe('LandingPage', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: /case records, documents and hearings\. all connected\./i,
+        name: /connecting every step of the court case lifecycle\./i,
       }),
     ).toBeInTheDocument();
     expect(

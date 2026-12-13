@@ -267,20 +267,23 @@ export function LandingPage() {
           />
         </div>
 
-        <div className="relative mx-auto max-w-[1060px] px-6 text-center space-y-7">
+        <div className="relative mx-auto max-w-[1060px] px-6 text-center space-y-8">
           <h1
-            className="heading-editorial text-[clamp(38px,5.8vw,78px)] leading-[1.06] text-[var(--text)]"
+            className="heading-editorial text-[clamp(36px,5.6vw,76px)] leading-[1.05] text-[var(--text)]"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
-            Case records, documents and hearings. All connected.
+            Connecting Every Step
+            <br className="hidden sm:inline" /> of the Court Case
+            <br className="hidden sm:inline" /> Lifecycle.
           </h1>
 
           <p
-            className="mx-auto max-w-2xl text-lg sm:text-xl text-[var(--text)] leading-relaxed"
+            className="mx-auto max-w-2xl text-base sm:text-lg text-[var(--text)] leading-relaxed"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
-            COURT AI brings case management, document intelligence, hearing transcripts and
-            accessible case information together — with controlled access and human oversight.
+            COURT AI brings case management, intelligent document processing, hearing transcription
+            and evidence-grounded AI assistance into one connected workspace — helping court staff
+            and legal professionals manage information with greater clarity and control.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -299,7 +302,7 @@ export function LandingPage() {
           </div>
 
           <p className="pt-8 text-xs tracking-wide text-[#D8CDB8]">
-            Independent legal-tech platform · Controlled access · Human oversight
+            Independent Legal-Tech Platform · Role-Based Access · Human Oversight
           </p>
         </div>
       </section>
