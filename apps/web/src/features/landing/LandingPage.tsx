@@ -159,7 +159,7 @@ export function LandingPage() {
               to={workspaceHref}
               className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Open workspace
+              Sign in
             </Link>
           </div>
 
@@ -196,7 +196,7 @@ export function LandingPage() {
               onClick={() => setMobileOpen(false)}
               className="inline-block rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
             >
-              Open workspace
+              Sign in
             </Link>
           </div>
         ) : null}
@@ -238,7 +238,7 @@ export function LandingPage() {
               to={workspaceHref}
               className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Try the prototype
+              Open workspace
             </Link>
             <a
               href="#how-it-works"
