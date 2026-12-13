@@ -111,7 +111,7 @@ function PaperDocsVisual() {
           </p>
           <div className="flex items-center gap-2 pt-1 font-mono text-[10px] text-[var(--text-muted)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-            OCR + Page Citation Ready
+            Text Extracted + Page Citation Ready
           </div>
         </div>
       </div>
@@ -150,7 +150,9 @@ function AudioTranscriptVisual() {
           <div className="flex items-start justify-between gap-3 border-b border-[var(--border)] pb-2">
             <div>
               <span className="font-mono text-[11px] text-[var(--accent)]">00:01:12</span>
-              <span className="ml-2 font-mono text-[10px] text-[var(--text-muted)]">SPEAKER_00</span>
+              <span className="ml-2 font-mono text-[10px] text-[var(--text-muted)]">
+                SPEAKER_00 (Editable)
+              </span>
               <p className="mt-1 text-[var(--text)]">Counsel submits chronology of filings.</p>
             </div>
             <span className="shrink-0 border border-[var(--border-light)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
@@ -160,7 +162,9 @@ function AudioTranscriptVisual() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="font-mono text-[11px] text-[var(--accent)]">00:02:05</span>
-              <span className="ml-2 font-mono text-[10px] text-[var(--text-muted)]">Judge</span>
+              <span className="ml-2 font-mono text-[10px] text-[var(--text-muted)]">
+                Judge (Manual label)
+              </span>
               <p className="mt-1 text-[var(--text)]">Matter listed for arguments next week.</p>
             </div>
             <span className="shrink-0 border border-[var(--accent)]/50 px-1.5 py-0.5 font-mono text-[10px] text-[var(--text)]">
