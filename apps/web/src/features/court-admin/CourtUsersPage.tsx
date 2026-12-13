@@ -106,9 +106,7 @@ export function CourtUsersPage({ role }: CourtUsersPageProps) {
     },
   ];
 
-  const registrationUrl = createdSecret
-    ? `${window.location.origin}${createdSecret.registerUrl}`
-    : '';
+  const registrationUrl = createdSecret?.registerUrl ?? '';
 
   return (
     <div className="space-y-6">
