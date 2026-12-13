@@ -6,11 +6,13 @@ import { EmptyState, ErrorBanner, LoadingSkeleton } from '../../components/Feedb
 import { StatusBadge } from '../../components/StatusBadge';
 import { CaseAiWorkspace } from './CaseAiWorkspace';
 import { downloadJudgeDocument, fetchJudgeCaseDetail } from './api';
+import { useJudgeSocket } from './useJudgeSocket';
 
 type TabKey = 'overview' | 'documents' | 'ai' | 'hearings';
 
 export function JudgeCaseDetailPage() {
   const { id } = useParams<{ id: string }>();
+  useJudgeSocket({ caseId: id });
   const [tab, setTab] = useState<TabKey>('overview');
   const [downloadError, setDownloadError] = useState<string | null>(null);
 

@@ -26,6 +26,7 @@ import {
   reviewTranscript,
   uploadHearingAudio,
 } from './api';
+import { useJudgeSocket } from './useJudgeSocket';
 
 function formatMs(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -36,6 +37,7 @@ function formatMs(ms: number): string {
 
 export function JudgeHearingWorkspacePage() {
   const { id: hearingId } = useParams<{ id: string }>();
+  useJudgeSocket({ hearingId });
   const queryClient = useQueryClient();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
