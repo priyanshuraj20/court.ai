@@ -108,6 +108,7 @@ export async function createCourtAdminInvitation(
         actionUrl: inviteUrl,
         oneTimeSecret: rawToken,
         expiresAtIso: expiresAt.toISOString(),
+        idempotencyKey: `invite-${invitation.id}`,
         correlationId,
       });
       emailDelivery = { sent: false, queued: true, status: 'queued', provider: 'smtp' };

@@ -10,7 +10,7 @@ vi.mock('../../lib/auth-context', () => ({
 }));
 
 describe('LandingPage', () => {
-  it('renders hero, problem, four frictions, workflow, staircase metrics, safety, CTA, and footer', () => {
+  it('renders hero, problem, workflow, capabilities, four frictions, safety, CTA, and footer', () => {
     render(
       <MemoryRouter>
         <LandingPage />
@@ -18,19 +18,24 @@ describe('LandingPage', () => {
     );
 
     expect(
-      screen.getByRole('heading', { name: /case files, hearings and orders\. in one place\./i }),
+      screen.getByRole('heading', {
+        name: /case records, hearings and legal documents\. one connected workspace\./i,
+      }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /court work is slow because information is scattered\./i }),
+      screen.getByRole('heading', {
+        name: /court information is fragmented\. every disconnected step adds more work\./i,
+      }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Late hearing records')).toBeInTheDocument();
+    expect(screen.getByText('Hearing records are hard to search.')).toBeInTheDocument();
     expect(screen.getByText('Register the case.')).toBeInTheDocument();
-    expect(screen.getByText('19 of 19')).toBeInTheDocument();
-    expect(screen.getAllByText('Measuring')).toHaveLength(2);
-    expect(screen.getByText('People decide, AI drafts.')).toBeInTheDocument();
+    expect(screen.getByText('Role-based workspaces')).toBeInTheDocument();
+    expect(screen.getByText('People make decisions. AI assists.')).toBeInTheDocument();
 
-    const workspaceLinks = screen.getAllByRole('link', { name: 'Open workspace' });
-    expect(workspaceLinks[0]).toHaveAttribute('href', '/login');
+    expect(screen.getByRole('link', { name: 'Explore the workspace' })).toHaveAttribute(
+      'href',
+      '/login',
+    );
     expect(screen.getByRole('link', { name: 'Accept invitation' })).toHaveAttribute(
       'href',
       '/accept-invitation',

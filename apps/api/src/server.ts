@@ -21,7 +21,7 @@ async function start(): Promise<void> {
 
   initSocketServer(server);
   const workers =
-    env.NODE_ENV !== 'test'
+    env.NODE_ENV !== 'test' && env.RUN_EMBEDDED_WORKERS
       ? [
           startDocumentIngestionWorker(),
           startAudioTranscriptionWorker(),

@@ -2,7 +2,6 @@ import { Menu, X } from 'lucide-react';
 import { Suspense, lazy, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CourtLogo } from '../../components/CourtLogo';
-import { formatMetricValue, PROJECT_METRICS } from '../../content/metrics';
 import { useAuth } from '../../lib/auth-context';
 import {
   CitizensGuessingIllustration,
@@ -18,33 +17,33 @@ const IsometricCourtroom = lazy(() =>
 
 const FRICTIONS = [
   {
-    title: 'Late hearing records',
+    title: 'Hearing records are hard to search.',
     description:
-      'Oral submissions wait in audio queues or handwritten notes before anyone can read or verify them.',
+      'Audio recordings and manual notes delay verification when teams need exact moments. COURT AI turns hearing audio into timestamped, editable draft transcripts.',
     photoSrc: '/photos/late-hearings.jpg',
     photoAlt: 'Courtroom stenographer desk and hearing notes',
     illustration: LateHearingIllustration,
   },
   {
-    title: 'Paper and scanned files',
+    title: 'Documents are difficult to process.',
     description:
-      'Scanned PDFs hide key dates and orders inside images until each page is extracted and indexed.',
+      'Scanned orders and multi-page filings trap key dates inside flat images. COURT AI extracts text page by page so documents become searchable with citations.',
     photoSrc: '/photos/scanned-files.jpg',
     photoAlt: 'Stacked paper court case bundles',
     illustration: PaperFilesIllustration,
   },
   {
-    title: 'Scattered case data',
+    title: 'Case information is fragmented.',
     description:
-      'Filings, schedules, and status updates sit across separate desks instead of one controlled record.',
+      'When filings, schedules and counsel permissions sit in separate logs, coordination slows down. COURT AI links cases, hearings, documents and access grants together.',
     photoSrc: '/photos/scattered-files.jpg',
     photoAlt: 'Close-up of Indian court case register and stamped order sheet',
     illustration: null,
   },
   {
-    title: 'Citizens left guessing',
+    title: 'Citizens lack clear updates.',
     description:
-      'Litigants struggle to find hearing dates or understand formal order text in plain language.',
+      'Litigants often struggle to follow hearing dates or interpret formal order language. COURT AI offers public-safe case search, tracked updates and plain-language explanations.',
     photoSrc: '/photos/citizens-waiting.jpg',
     photoAlt: 'Litigants outside a court hall holding legal papers',
     illustration: CitizensGuessingIllustration,
@@ -55,37 +54,75 @@ const WORKFLOW_STEPS = [
   {
     title: 'Register the case.',
     description:
-      'Court Staff record case identifiers, filing date, and visibility scope in a single validated transaction.',
+      'Court Staff record case identifiers, party details and visibility scope in one validated registry workflow.',
     screenSrc: '/screens/case-page.png',
     screenAlt: 'COURT AI case registration and timeline workspace',
   },
   {
-    title: 'Upload and read the documents.',
+    title: 'Organise and index documents.',
     description:
-      'PDFs are stored privately, checked page by page, and indexed with exact page numbers preserved.',
+      'Uploaded PDFs are stored privately, processed page by page with OCR when needed, and indexed with exact page numbers preserved.',
     screenSrc: '/screens/document-ingestion.png',
     screenAlt: 'COURT AI document upload and OCR status view',
   },
   {
-    title: 'Record the hearing.',
+    title: 'Schedule hearings.',
     description:
-      'Judges upload hearing audio and review timestamped draft transcripts with neutral speaker labels.',
+      'Staff assign eligible Judges within the same court, prevent overlapping hearing slots and maintain an auditable schedule.',
+    screenSrc: '/screens/case-page.png',
+    screenAlt: 'COURT AI hearing schedule and conflict check view',
+  },
+  {
+    title: 'Review hearing records and AI-assisted summaries.',
+    description:
+      'Judges transcribe hearing audio, edit draft segments and speaker labels, query indexed files and approve summaries.',
     screenSrc: '/screens/transcript-review.png',
     screenAlt: 'COURT AI timestamped hearing transcript review editor',
   },
   {
-    title: 'Ask a question and get the page.',
+    title: 'Share permitted case updates.',
     description:
-      'Authorised users query case files and inspect answers linked directly to supporting source pages.',
-    screenSrc: '/screens/document-qa.png',
-    screenAlt: 'COURT AI document Q&A with highlighted page citation',
-  },
-  {
-    title: 'Update the citizen.',
-    description:
-      'Public-safe status, next hearing dates, and plain-language order explanations reach litigants clearly.',
+      'Public-safe case status, hearing dates and tracked-case notifications reach Citizens alongside English and Hindi order explanations.',
     screenSrc: '/screens/citizen-view.png',
     screenAlt: 'COURT AI citizen case status and plain-language explanation',
+  },
+];
+
+const PLATFORM_CAPABILITIES = [
+  {
+    id: 'roles',
+    badge: 'Access',
+    headline: '6 roles',
+    title: 'Role-based workspaces',
+    description: 'Dedicated portals for Super Admin, Court Admin, Court Staff, Judge, Lawyer and Citizen.',
+  },
+  {
+    id: 'docs',
+    badge: 'Indexing',
+    headline: 'OCR + PDF',
+    title: 'Document intelligence',
+    description: 'Selectable and scanned PDF extraction with page-level vector indexing.',
+  },
+  {
+    id: 'transcripts',
+    badge: 'Audio',
+    headline: 'Timestamped',
+    title: 'Hearing transcripts',
+    description: 'Draft transcription with editable segments, speaker labels and approval history.',
+  },
+  {
+    id: 'rag',
+    badge: 'Retrieval',
+    headline: 'Cited',
+    title: 'Evidence-grounded AI',
+    description: 'Question answering, document comparison and summaries linked to source pages.',
+  },
+  {
+    id: 'isolation',
+    badge: 'Governance',
+    headline: 'Scoped',
+    title: 'Court and case-level access',
+    description: 'Tenant isolation, explicit Lawyer case grants and public-safe Citizen views.',
   },
 ];
 
@@ -93,23 +130,23 @@ const SAFETY_PILLARS = [
   {
     rule: 'RULE 01',
     control: 'Human review gate',
-    title: 'People decide, AI drafts.',
+    title: 'People make decisions. AI assists.',
     description:
-      'Transcripts, summaries, and explanations remain drafts until an authorised person reviews them.',
+      'AI-generated transcripts, summaries and plain-language explanations remain drafts subject to authorised human review.',
   },
   {
     rule: 'RULE 02',
     control: 'Page-level citation',
-    title: 'Every answer shows its page.',
+    title: 'Answers must show their evidence.',
     description:
-      'Responses cite retrieved document pages or transcript segments and abstain when evidence is absent.',
+      'Responses link to retrieved document pages or transcript segments and abstain when supporting evidence is unavailable.',
   },
   {
     rule: 'RULE 03',
     control: 'Court & role RBAC',
-    title: 'Private files stay private.',
+    title: 'Private records stay protected.',
     description:
-      'Object storage stays unexposed and retrieval filters strictly by active user and case permissions.',
+      'Access is filtered by court, role and case-level permissions so restricted files remain hidden from unauthorised users.',
   },
 ];
 
@@ -130,9 +167,11 @@ export function LandingPage() {
             ? '/judge/dashboard'
             : user?.role === 'LAWYER'
               ? '/lawyer/dashboard'
-              : user
-                ? '/portal-pending'
-                : '/login';
+              : user?.role === 'CITIZEN'
+                ? '/citizen/dashboard'
+                : user
+                  ? '/portal-pending'
+                  : '/login';
 
   return (
     <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
@@ -153,8 +192,8 @@ export function LandingPage() {
             <a href="#how-it-works" className="hover:text-[var(--text)] transition-colors">
               How it works
             </a>
-            <a href="#metrics" className="hover:text-[var(--text)] transition-colors">
-              Metrics
+            <a href="#capabilities" className="hover:text-[var(--text)] transition-colors">
+              Capabilities
             </a>
             <a href="#safety" className="hover:text-[var(--text)] transition-colors">
               Safety
@@ -195,8 +234,8 @@ export function LandingPage() {
             >
               How it works
             </a>
-            <a href="#metrics" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
-              Metrics
+            <a href="#capabilities" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
+              Capabilities
             </a>
             <a href="#safety" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
               Safety
@@ -232,15 +271,15 @@ export function LandingPage() {
             className="heading-editorial text-[clamp(42px,6.5vw,88px)] leading-[1.04] text-[var(--text)]"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
-            Case files, hearings and orders. In one place.
+            Case records, hearings and legal documents. One connected workspace.
           </h1>
 
           <p
             className="mx-auto max-w-2xl text-base sm:text-lg text-[var(--text)] leading-relaxed"
             style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
           >
-            COURT AI is an independent prototype that connects case records, document search,
-            hearing transcripts and plain-language updates, with access control and human review.
+            COURT AI brings case management, document intelligence, hearing transcripts and
+            accessible case updates together — with controlled access and human oversight.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
@@ -248,7 +287,7 @@ export function LandingPage() {
               to={workspaceHref}
               className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
-              Open workspace
+              Explore the workspace
             </Link>
             <a
               href="#how-it-works"
@@ -259,7 +298,7 @@ export function LandingPage() {
           </div>
 
           <p className="pt-8 text-xs tracking-wide text-[#D8CDB8]">
-            Prototype. Synthetic data. Not an official court system.
+            Independent legal-tech platform · Controlled access · Human oversight
           </p>
         </div>
       </section>
@@ -277,7 +316,7 @@ export function LandingPage() {
 
             <div className="lg:col-span-8 space-y-8">
               <h2 className="heading-editorial text-[clamp(36px,5vw,68px)] leading-[1.06] text-[var(--text)]">
-                Court work is slow because information is scattered.
+                Court information is fragmented. Every disconnected step adds more work.
               </h2>
 
               <a
@@ -289,14 +328,14 @@ export function LandingPage() {
 
               <div className="border-t border-[var(--border)] pt-8 space-y-5 max-w-2xl text-base text-[var(--text-muted)] leading-relaxed">
                 <p>
-                  Every case creates connected tasks: registering filings, organising scanned
-                  bundles, scheduling hearings, transcribing spoken submissions, and communicating
-                  outcomes.
+                  Daily court workflows span case registration, physical bundles, scanned PDFs,
+                  hearing audio, schedules and status updates. When these records live in
+                  disconnected tools, manual coordination replaces structured case tracking.
                 </p>
                 <p>
-                  When each step sits in a separate folder or manual log, staff repeat data entry,
-                  judges and lawyers spend hours hunting for passages, and citizens leave unsure of
-                  what happened.
+                  Staff repeat data entry, scanned orders require manual page-by-page checks,
+                  hearing records remain hard to search, and citizens are left without clear
+                  visibility into case progress.
                 </p>
               </div>
             </div>
@@ -326,7 +365,7 @@ export function LandingPage() {
               How a case flows
             </span>
             <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-[var(--text)]">
-              Five steps from registration to citizen update.
+              From case registration to informed access.
             </h2>
           </div>
 
@@ -362,60 +401,45 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4. NUMBERS STAIRCASE (surface columns + brick-red top border) */}
-      <section id="metrics" className="bg-[var(--bg)] text-[var(--text)] py-28 border-t border-[var(--border)]">
+      {/* 4. PLATFORM CAPABILITIES STAIRCASE (surface columns + brick-red top border) */}
+      <section id="capabilities" className="bg-[var(--bg)] text-[var(--text)] py-28 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6 space-y-16">
           <div className="max-w-3xl space-y-4">
             <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-              Measured status
+              Platform capabilities
             </span>
             <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-[var(--text)]">
-              Prototype scope and test measurements.
+              Built around connected workflows and controlled access.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-start">
-            {PROJECT_METRICS.map((metric, idx) => {
-              const isMeasured = metric.value !== null;
-              return (
-                <div
-                  key={metric.id}
-                  className={`bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--accent)] p-6 min-h-[224px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-                    <span className="font-mono tracking-widest">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <span
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          isMeasured ? 'bg-[var(--accent)]' : 'bg-[var(--border-light)]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      {isMeasured ? 'Tracked' : 'Pending'}
-                    </span>
-                  </div>
-
-                  <div className="my-6">
-                    {!isMeasured ? (
-                      <p className="text-base font-normal text-[var(--text-muted)]">
-                        {formatMetricValue(metric.value)}
-                      </p>
-                    ) : (
-                      <p className="heading-editorial text-4xl sm:text-5xl text-[var(--text)]">
-                        {formatMetricValue(metric.value)}
-                      </p>
-                    )}
-                  </div>
-
-                  <p className="border-t border-[var(--border)] pt-4 text-sm text-[var(--text-muted)]">
-                    {metric.label}
-                  </p>
+            {PLATFORM_CAPABILITIES.map((cap, idx) => (
+              <div
+                key={cap.id}
+                className={`bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--accent)] p-6 min-h-[240px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+                  <span className="font-mono tracking-widest">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
+                    {cap.badge}
+                  </span>
                 </div>
-              );
-            })}
+
+                <div className="my-5 space-y-1.5">
+                  <p className="heading-editorial text-3xl text-[var(--text)]">{cap.headline}</p>
+                  <p className="text-sm font-medium text-[var(--text)]">{cap.title}</p>
+                </div>
+
+                <p className="border-t border-[var(--border)] pt-4 text-xs leading-relaxed text-[var(--text-muted)]">
+                  {cap.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -521,10 +545,10 @@ export function LandingPage() {
           <div className="bg-[var(--surface)] border border-[var(--border)] px-8 py-14 sm:px-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
             <div className="space-y-2">
               <h2 className="heading-editorial text-3xl sm:text-5xl text-[var(--text)]">
-                Try the prototype.
+                Explore COURT AI.
               </h2>
               <p className="text-sm text-[var(--text-muted)]">
-                Sign in with your platform account or accept a Court Admin invitation.
+                Experience a connected workspace for case records, legal documents and hearing workflows.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
@@ -557,8 +581,8 @@ export function LandingPage() {
               <a href="#how-it-works" className="hover:text-[var(--text)] transition-colors">
                 How it works
               </a>
-              <a href="#metrics" className="hover:text-[var(--text)] transition-colors">
-                Metrics
+              <a href="#capabilities" className="hover:text-[var(--text)] transition-colors">
+                Capabilities
               </a>
               <Link to={workspaceHref} className="hover:text-[var(--text)] transition-colors">
                 Open workspace
@@ -567,7 +591,8 @@ export function LandingPage() {
           </div>
 
           <p className="border-t border-[var(--border)] pt-8 text-xs text-[var(--text-muted)]">
-            COURT AI is an independent educational prototype. Not an official court deployment.
+            COURT AI is an independent legal-tech platform. It is not affiliated with or operated by any
+            government or official court authority. Demonstration environments may use synthetic data.
           </p>
         </div>
       </footer>

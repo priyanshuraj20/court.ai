@@ -149,6 +149,7 @@ export async function createLicense(
         actionUrl: registerUrl,
         oneTimeSecret: formattedKey,
         expiresAtIso: expiresAt.toISOString(),
+        idempotencyKey: `license-${license.id}`,
         correlationId,
       });
       emailDelivery = { sent: false, queued: true, status: 'queued', provider: 'smtp' };

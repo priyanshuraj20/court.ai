@@ -30,6 +30,10 @@ const envSchema = z.object({
   SUPER_ADMIN_EMAIL: z.string().email().default('superadmin@courtai.local'),
   SUPER_ADMIN_PASSWORD: z.string().min(8).default('ChangeMe@12345'),
   REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+  RUN_EMBEDDED_WORKERS: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
   STORAGE_PRIMARY_PROVIDER: z.enum(['minio', 'aws_s3']).default('minio'),
   AWS_REGION: z.string().optional().default(''),
   AWS_S3_BUCKET: z.string().optional().default(''),

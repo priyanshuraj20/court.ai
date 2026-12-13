@@ -9,8 +9,24 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: RUN_EMBEDDED_WORKERS
+        value: "false"
       - key: STORAGE_PRIMARY_PROVIDER
-        value: aws_s3
+        value: minio
+      - key: EMAIL_ENABLED
+        value: "false"
+
+  - type: worker
+    name: courtai-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci && npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/api && npm run prisma:generate --workspace=@court-ai/api
+    startCommand: node apps/api/dist/worker.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: STORAGE_PRIMARY_PROVIDER
+        value: minio
       - key: EMAIL_ENABLED
         value: "false"
 

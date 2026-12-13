@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import type { ConnectionOptions } from 'bullmq';
+import { ServiceUnavailableError } from '../utils/errors.js';
 import { getEnv } from './env.js';
 import { logger } from './logger.js';
 
@@ -26,6 +27,7 @@ export interface EmailDeliveryJobData {
   actionUrl: string;
   oneTimeSecret: string;
   expiresAtIso: string;
+  idempotencyKey?: string;
   correlationId?: string;
 }
 
@@ -45,7 +47,7 @@ export function parseRedisConnectionOptions(redisUrl: string): ConnectionOptions
     port: Number(url.port || (useTls ? '6380' : '6379')),
     username: url.username ? decodeURIComponent(url.username) : undefined,
     password: url.password ? decodeURIComponent(url.password) : undefined,
-    ...(useTls ? { tls: {} } : {}),
+    ...(useTls ? { tls: { servername: url.hostname } } : {}),
     maxRetriesPerRequest: null,
     enableReadyCheck: false,
     retryStrategy: (times: number) => Math.min(times * 500, 15_000),
@@ -77,10 +79,15 @@ export function getDocumentIngestionQueue(): Queue<DocumentIngestionJobData> {
 }
 
 export async function enqueueDocumentIngestion(data: DocumentIngestionJobData): Promise<void> {
-  const queue = getDocumentIngestionQueue();
-  await queue.add('ingest-document', data, {
-    jobId: `${data.documentId}-${Date.now()}`,
-  });
+  try {
+    const queue = getDocumentIngestionQueue();
+    await queue.add('ingest-document', data, {
+      jobId: `${data.documentId}-${Date.now()}`,
+    });
+  } catch (err) {
+    logger.error({ err, documentId: data.documentId }, 'Failed to enqueue document ingestion job');
+    throw new ServiceUnavailableError('Document processing queue is temporarily unavailable.');
+  }
 }
 
 export async function closeDocumentIngestionQueue(): Promise<void> {
@@ -119,11 +126,16 @@ export function getAudioTranscriptionQueue(): Queue<AudioTranscriptionJobData> {
 }
 
 export async function enqueueAudioTranscription(data: AudioTranscriptionJobData): Promise<string> {
-  const queue = getAudioTranscriptionQueue();
-  const job = await queue.add('transcribe-audio', data, {
-    jobId: `${data.transcriptId}-${Date.now()}`,
-  });
-  return String(job.id ?? '');
+  try {
+    const queue = getAudioTranscriptionQueue();
+    const job = await queue.add('transcribe-audio', data, {
+      jobId: `${data.transcriptId}-${Date.now()}`,
+    });
+    return String(job.id ?? '');
+  } catch (err) {
+    logger.error({ err, transcriptId: data.transcriptId }, 'Failed to enqueue audio transcription job');
+    throw new ServiceUnavailableError('Audio transcription queue is temporarily unavailable.');
+  }
 }
 
 export function getEmailDeliveryQueue(): Queue<EmailDeliveryJobData> {
@@ -148,6 +160,8 @@ export function getEmailDeliveryQueue(): Queue<EmailDeliveryJobData> {
 
 export async function enqueueEmailDelivery(data: EmailDeliveryJobData): Promise<string> {
   const queue = getEmailDeliveryQueue();
-  const job = await queue.add('send-onboarding-email', data);
+  const job = await queue.add('send-onboarding-email', data, {
+    ...(data.idempotencyKey ? { jobId: data.idempotencyKey } : {}),
+  });
   return String(job.id ?? '');
 }

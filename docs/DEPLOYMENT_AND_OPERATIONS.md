@@ -3,15 +3,15 @@
 ## 1. Recommended Production Topology
 
 - **Frontend (`apps/web`)**: Vercel (Static SPA with `apps/web/vercel.json` rewrite).
-- **API (`apps/api`)**: Render Web Service (`node apps/api/dist/server.js`, health check `/api/v1/health/ready`).
+- **API (`apps/api`)**: Render Web Service (`node apps/api/dist/server.js`, `RUN_EMBEDDED_WORKERS=false`, health check `/api/v1/health/ready`).
 - **Workers (`apps/api`)**: Render Background Worker (`node apps/api/dist/worker.js`) for BullMQ (`document-ingestion`, `audio-transcription`, `email-delivery`).
 - **AI Service (`services/ai-service`)**: Render Python Web Service (`uvicorn app.main:app`, health check `/health`).
 - **Database**: Neon Managed PostgreSQL (`DATABASE_URL` pooled + `DATABASE_URL_UNPOOLED` for Prisma migrations).
-- **Redis / Queues**: Upstash Redis (`rediss://...` TCP URL — never REST URL for BullMQ).
+- **Redis / Queues**: Upstash Redis (`rediss://...` TCP URL with TLS SNI — never REST URL for BullMQ).
 - **Vector DB**: Qdrant Cloud (`QDRANT_URL` + `QDRANT_API_KEY`).
-- **Object Storage**: AWS S3 primary (`STORAGE_PRIMARY_PROVIDER=aws_s3`), with MinIO local/fallback only when explicitly configured.
+- **Object Storage**: MinIO (`STORAGE_PRIMARY_PROVIDER=minio`, `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE=true`).
 
-> Note: On Render Free tier, web services sleep after 15 minutes of inactivity and background workers require a paid `starter` plan (or running workers inside `courtai-api`, which already starts `document-ingestion`, `audio-transcription`, and `email-delivery` workers when `NODE_ENV !== 'test'`).
+> Note: On Render Free tier without a separate worker service, set `RUN_EMBEDDED_WORKERS=true` on `courtai-api` so BullMQ workers run in-process (services sleep after 15 minutes of inactivity).
 
 ---
 
@@ -32,8 +32,9 @@
 - `REFRESH_TOKEN_SECRET=<min-32-char-random>`
 - `INTERNAL_SERVICE_TOKEN=<shared-min-32-char-random>`
 - `AI_SERVICE_URL=https://<your-render-ai>.onrender.com`
-- `STORAGE_PRIMARY_PROVIDER=aws_s3` (or `minio` if using hosted MinIO fallback)
-- `AWS_REGION`, `AWS_S3_BUCKET`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`
+- `STORAGE_PRIMARY_PROVIDER=minio`
+- `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_FORCE_PATH_STYLE=true`
+- `RUN_EMBEDDED_WORKERS=false` (set on `courtai-api` when `courtai-worker` runs separately)
 - `EMAIL_ENABLED=true`, `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`
 
 ### Render (`courtai-ai`)

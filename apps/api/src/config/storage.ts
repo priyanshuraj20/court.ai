@@ -8,7 +8,7 @@ import {
   S3Client,
 } from '@aws-sdk/client-s3';
 import type { Readable } from 'node:stream';
-import { ServiceUnavailableError } from '../utils/errors.js';
+import { NotFoundError, ServiceUnavailableError } from '../utils/errors.js';
 import { getEnv, type AppEnv } from './env.js';
 import { logger } from './logger.js';
 
@@ -98,16 +98,25 @@ class S3StorageAdapter implements StorageProvider {
   }
 
   async getObjectStream(key: string): Promise<Readable> {
-    const res = await this.client.send(
-      new GetObjectCommand({
-        Bucket: this.bucket,
-        Key: key,
-      }),
-    );
-    if (!res.Body) {
-      throw new Error('Object stream body is empty');
+    try {
+      const res = await this.client.send(
+        new GetObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+        }),
+      );
+      if (!res.Body) {
+        throw new NotFoundError('Stored document object was not found.');
+      }
+      return res.Body as Readable;
+    } catch (err) {
+      if (err instanceof NotFoundError) throw err;
+      const e = err as { name?: string; $metadata?: { httpStatusCode?: number } };
+      if (e?.name === 'NoSuchKey' || e?.$metadata?.httpStatusCode === 404) {
+        throw new NotFoundError('Stored document object was not found.');
+      }
+      throw new ServiceUnavailableError('Document storage is currently unavailable.');
     }
-    return res.Body as Readable;
   }
 
   async deleteObject(key: string): Promise<void> {
