@@ -66,7 +66,7 @@ export function AcceptInvitationPage() {
       footer={
         <p>
           Already registered?{' '}
-          <Link to="/login" className="font-medium text-[#E08A7E] hover:underline">
+          <Link to="/login" className="font-medium text-[#E8897D] hover:underline">
             Sign in
           </Link>
         </p>
@@ -128,7 +128,7 @@ export function AcceptInvitationPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-[8px] bg-[#D4574A] px-4 py-3 text-sm font-medium text-[#FFF8F0] hover:bg-[#E36B5D] disabled:opacity-50 transition-colors"
+          className="w-full rounded-[8px] bg-[#D4574A] px-4 py-3 text-sm font-semibold text-[#FFF8F0] hover:bg-[#E36B5D] disabled:opacity-50 transition-colors"
         >
           {isSubmitting ? 'Activating account...' : 'Accept Invitation'}
         </button>

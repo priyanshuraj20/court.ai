@@ -44,27 +44,33 @@ body {
 
 .auth-dark-card label {
   color: #F3ECDD;
+  font-weight: 500;
+  font-size: 15px;
 }
 
 .auth-dark-card input {
-  background-color: #0D0A08;
-  border-color: #3A3026;
-  color: #F3ECDD;
+  background-color: #2F261E;
+  border: 1px solid #5A4C3D;
+  color: #FFF8F0;
   border-radius: 8px;
   height: 48px;
 }
 
 .auth-dark-card input::placeholder {
-  color: #7E7364;
+  color: #9A8D79;
+}
+
+.auth-dark-card input:hover {
+  border-color: #7A6A57;
 }
 
 .auth-dark-card input:focus {
   border-color: #D4574A;
-  outline: 2px solid rgba(212, 87, 74, 0.35);
+  outline: 3px solid rgba(212, 87, 74, 0.30);
   outline-offset: 0;
   --tw-ring-shadow: 0 0 #0000;
 }
 
 .auth-dark-card [role="alert"] {
-  color: #E08A7E;
+  color: #E8897D;
 }

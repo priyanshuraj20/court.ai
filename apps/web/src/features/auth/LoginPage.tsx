@@ -64,13 +64,13 @@ export function LoginPage() {
         <div className="space-y-1.5">
           <p>
             Have a Court Admin invitation?{' '}
-            <Link to="/accept-invitation" className="font-medium text-[#E08A7E] hover:underline">
+            <Link to="/accept-invitation" className="font-medium text-[#E8897D] hover:underline">
               Accept invitation
             </Link>
           </p>
           <p>
             Have a Judge or Court Staff license key?{' '}
-            <Link to="/register/license" className="font-medium text-[#E08A7E] hover:underline">
+            <Link to="/register/license" className="font-medium text-[#E8897D] hover:underline">
               Register with license key
             </Link>
           </p>
@@ -107,7 +107,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-[8px] bg-[#D4574A] px-4 py-3 text-sm font-medium text-[#FFF8F0] hover:bg-[#E36B5D] disabled:opacity-50 transition-colors"
+          className="w-full rounded-[8px] bg-[#D4574A] px-4 py-3 text-sm font-semibold text-[#FFF8F0] hover:bg-[#E36B5D] disabled:opacity-50 transition-colors"
         >
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>

@@ -31,7 +31,8 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
       <div className="relative z-10 mx-auto w-full max-w-[1320px] flex items-center justify-between px-6 py-6 sm:px-12">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F3ECDD] hover:text-[#FFF8F0] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#E6DCC8] hover:text-[#FFF8F0] transition-colors"
+          style={{ textShadow: '0 1px 12px rgba(0, 0, 0, 0.7)' }}
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Home
@@ -44,24 +45,26 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
       {/* Main centered split: warm-dark auth card + clean bottom-left brand/description */}
       <div className="relative z-10 mx-auto w-full max-w-[1160px] flex-1 flex items-center px-6 py-8 sm:px-12">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Left: Dark surface card */}
+          {/* Left: Dark scrim + fully opaque surface card */}
           <div className="lg:col-span-6 flex items-center justify-center">
-            <div
-              className="auth-dark-card w-full max-w-md rounded-[12px] bg-[#16110D] border border-[#2A221B] p-8 sm:p-10 text-[#F3ECDD]"
-              style={{ boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)' }}
-            >
-              <div className="mb-7">
-                <h1 className="heading-editorial text-3xl sm:text-4xl text-[#F3ECDD]">{title}</h1>
-                <p className="mt-2 text-sm text-[#B9AE9A] leading-relaxed">{subtitle}</p>
+            <div className="w-full max-w-md rounded-[14px] bg-[rgba(13,10,8,0.45)] p-1">
+              <div
+                className="auth-dark-card w-full rounded-[12px] bg-[#231C16] border border-[#4A3E32] p-8 sm:p-10 text-[#F3ECDD]"
+                style={{ boxShadow: '0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(243, 236, 221, 0.04)' }}
+              >
+                <div className="mb-7">
+                  <h1 className="heading-editorial text-3xl sm:text-4xl text-[#FFF8F0]">{title}</h1>
+                  <p className="mt-2 text-sm text-[#CFC4B0] leading-relaxed">{subtitle}</p>
+                </div>
+
+                {children}
+
+                {footer ? <div className="mt-6 text-sm text-[#CFC4B0]">{footer}</div> : null}
+
+                <p className="mt-6 text-xs text-[#B9AE9A]">
+                  Educational prototype. Synthetic data only.
+                </p>
               </div>
-
-              {children}
-
-              {footer ? <div className="mt-6 text-sm text-[#B9AE9A]">{footer}</div> : null}
-
-              <p className="mt-6 text-xs text-[#B9AE9A]">
-                Educational prototype. Synthetic data only.
-              </p>
             </div>
           </div>
 
@@ -72,7 +75,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
               style={{ textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)' }}
             >
               <CourtLogo variant="dark" className="h-10 w-auto" />
-              <p className="text-sm text-[#F3ECDD] leading-relaxed">
+              <p className="text-sm text-[#FFF8F0] leading-relaxed">
                 Role-based case workflow with cited document search and human review.
               </p>
             </div>
@@ -82,7 +85,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
 
       {/* Footer note */}
       <div className="relative z-10 mx-auto w-full max-w-[1320px] px-6 py-5 sm:px-12">
-        <p className="text-xs text-[#D8CDB8]" style={{ textShadow: '0 1px 12px rgba(0, 0, 0, 0.75)' }}>
+        <p className="text-xs text-[#E6DCC8]" style={{ textShadow: '0 1px 12px rgba(0, 0, 0, 0.7)' }}>
           COURT AI — Judicial workflow prototype
         </p>
       </div>
