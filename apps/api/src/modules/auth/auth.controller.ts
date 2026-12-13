@@ -11,17 +11,23 @@ const REFRESH_COOKIE_NAME = 'courtai_refresh';
 
 function setRefreshCookie(res: Response, refreshToken: string): void {
   const env = getEnv();
+  const isProd = env.NODE_ENV === 'production';
   res.cookie(REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     path: '/api/v1/auth',
     maxAge: env.REFRESH_TOKEN_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
 function clearRefreshCookie(res: Response): void {
-  res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+  const isProd = getEnv().NODE_ENV === 'production';
+  res.clearCookie(REFRESH_COOKIE_NAME, {
+    path: '/api/v1/auth',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
+  });
 }
 
 export async function loginHandler(req: Request, res: Response, next: NextFunction): Promise<void> {

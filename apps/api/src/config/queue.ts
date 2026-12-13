@@ -13,15 +13,21 @@ export const DOCUMENT_INGESTION_QUEUE = 'document-ingestion';
 
 let cachedQueue: Queue<DocumentIngestionJobData> | null = null;
 
-export function getRedisConnectionOptions(): ConnectionOptions {
-  const env = getEnv();
-  const url = new URL(env.REDIS_URL);
+export function parseRedisConnectionOptions(redisUrl: string): ConnectionOptions {
+  const url = new URL(redisUrl);
+  const useTls = url.protocol === 'rediss:';
   return {
     host: url.hostname,
-    port: Number(url.port || '6379'),
-    password: url.password || undefined,
+    port: Number(url.port || (useTls ? '6380' : '6379')),
+    username: url.username ? decodeURIComponent(url.username) : undefined,
+    password: url.password ? decodeURIComponent(url.password) : undefined,
+    ...(useTls ? { tls: {} } : {}),
     maxRetriesPerRequest: null,
   };
+}
+
+export function getRedisConnectionOptions(): ConnectionOptions {
+  return parseRedisConnectionOptions(getEnv().REDIS_URL);
 }
 
 export function getDocumentIngestionQueue(): Queue<DocumentIngestionJobData> {

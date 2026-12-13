@@ -5,8 +5,8 @@ import { prisma } from '../../config/db.js';
 import { getEnv } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { enqueueDocumentIngestion } from '../../config/queue.js';
-import { getPrivateObjectStream, putPrivateObject } from '../../config/s3.js';
 import { emitDocumentStatus } from '../../config/socket.js';
+import { getPrivateDocumentStream, putPrivateDocument } from '../../config/storage.js';
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { mapDocument } from '../cases/cases.service.js';
@@ -43,16 +43,12 @@ export async function uploadCaseDocument(params: {
   const objectKey = `courts/${params.courtId}/cases/${params.caseId}/${randomUUID()}.pdf`;
   const checksumSha256 = createHash('sha256').update(params.file.buffer).digest('hex');
 
-  try {
-    await putPrivateObject({
-      key: objectKey,
-      body: params.file.buffer,
-      contentType: 'application/pdf',
-    });
-  } catch (err) {
-    logger.error({ err, caseId: params.caseId, correlationId: params.correlationId }, 'MinIO upload failed');
-    throw new ServiceUnavailableError('Document storage is currently unavailable. Please retry.');
-  }
+  const { storageProvider } = await putPrivateDocument({
+    key: objectKey,
+    body: params.file.buffer,
+    contentType: 'application/pdf',
+    correlationId: params.correlationId,
+  });
 
   const doc = await prisma.$transaction(async (tx) => {
     const created = await tx.document.create({
@@ -62,6 +58,7 @@ export async function uploadCaseDocument(params: {
         ownerId: params.actorId,
         title: params.input.title,
         documentType: params.input.documentType,
+        storageProvider,
         objectKey,
         mimeType: 'application/pdf',
         sizeBytes: params.file.size,
@@ -229,7 +226,7 @@ export async function getAuthorizedDocumentDownload(
   }
 
   try {
-    const stream = await getPrivateObjectStream(doc.objectKey);
+    const stream = await getPrivateDocumentStream(doc.storageProvider, doc.objectKey);
     return {
       title: doc.title,
       mimeType: doc.mimeType,

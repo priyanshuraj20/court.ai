@@ -2,8 +2,8 @@ import type { Job } from 'bullmq';
 import { prisma } from '../config/db.js';
 import { logger } from '../config/logger.js';
 import type { DocumentIngestionJobData } from '../config/queue.js';
-import { headPrivateObject } from '../config/s3.js';
 import { emitDocumentStatus } from '../config/socket.js';
+import { headPrivateDocument } from '../config/storage.js';
 
 export async function processDocumentIngestionJob(
   job: Job<DocumentIngestionJobData>,
@@ -37,9 +37,9 @@ export async function processDocumentIngestionJob(
   });
 
   try {
-    // Verify private MinIO object exists and is non-empty.
+    // Verify private storage object exists in the provider that stored it.
     // Future OCR / page chunking / Qdrant indexing hooks directly here without schema changes.
-    const head = await headPrivateObject(processingDoc.objectKey);
+    const head = await headPrivateDocument(processingDoc.storageProvider, processingDoc.objectKey);
     if (!head.contentLength || head.contentLength <= 0) {
       throw new Error('Stored object is empty or unreadable');
     }

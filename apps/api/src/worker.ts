@@ -15,6 +15,9 @@ export function startDocumentIngestionWorker(): Worker<DocumentIngestionJobData>
     {
       connection: getRedisConnectionOptions(),
       concurrency: 2,
+      // Reduce idle Redis polling commands on managed free-tier Redis (e.g. Upstash)
+      drainDelay: 30_000,
+      stalledInterval: 60_000,
     },
   );
 

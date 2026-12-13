@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 enum GlobalRole {
@@ -387,6 +388,7 @@ model Document {
   ownerId           String             @map("owner_id") @db.Uuid
   title             String             @db.VarChar(255)
   documentType      DocumentType       @map("document_type")
+  storageProvider   String             @default("minio") @map("storage_provider") @db.VarChar(30)
   objectKey         String             @unique @map("object_key") @db.VarChar(255)
   mimeType          String             @map("mime_type") @db.VarChar(100)
   sizeBytes         Int                @map("size_bytes")
