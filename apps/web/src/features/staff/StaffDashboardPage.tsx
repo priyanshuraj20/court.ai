@@ -59,7 +59,7 @@ export function StaffDashboardPage() {
       render: (h) => (
         <Link
           to={`/court-staff/cases/${h.caseId}`}
-          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
         >
           {h.caseNumber}
         </Link>
@@ -77,7 +77,7 @@ export function StaffDashboardPage() {
       render: (c) => (
         <Link
           to={`/court-staff/cases/${c.id}`}
-          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
         >
           {c.caseNumber}
         </Link>
@@ -96,7 +96,7 @@ export function StaffDashboardPage() {
         d.caseId ? (
           <Link
             to={`/court-staff/cases/${d.caseId}`}
-            className="font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+            className="font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
           >
             {d.title}
           </Link>
@@ -153,7 +153,7 @@ export function StaffDashboardPage() {
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl border border-black/10 border-t-2 border-t-[#EAB34B] bg-white p-5"
+            className="rounded-xl border border-black/10 border-t-2 border-t-[var(--accent)] bg-white p-5"
           >
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {card.label}
@@ -170,7 +170,7 @@ export function StaffDashboardPage() {
           <h2 className="heading-editorial text-lg text-[#111111]">Today&apos;s Hearings</h2>
           <Link
             to="/court-staff/hearings"
-            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
           >
             View all hearings
           </Link>
@@ -191,7 +191,7 @@ export function StaffDashboardPage() {
             <h2 className="heading-editorial text-lg text-[#111111]">Recently Updated Cases</h2>
             <Link
               to="/court-staff/cases"
-              className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+              className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
             >
               View all cases
             </Link>

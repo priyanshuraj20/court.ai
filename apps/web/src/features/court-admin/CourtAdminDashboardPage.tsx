@@ -97,7 +97,7 @@ export function CourtAdminDashboardPage() {
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl border border-black/10 border-t-2 border-t-[#EAB34B] bg-white p-5"
+            className="rounded-xl border border-black/10 border-t-2 border-t-[var(--accent)] bg-white p-5"
           >
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {card.label}
@@ -116,7 +116,7 @@ export function CourtAdminDashboardPage() {
           </h2>
           <Link
             to="/court-admin/audit-logs"
-            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+            className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
           >
             View full audit log
           </Link>

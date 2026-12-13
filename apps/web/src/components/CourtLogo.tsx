@@ -7,9 +7,9 @@ export function CourtLogo({
 }) {
   const src =
     variant === 'dark'
-      ? '/brand/court-ai-mark-ivory-on-dark.svg'
+      ? '/court-ai-mark-on-dark.svg'
       : '/brand/court-ai-mark-on-light.svg';
-  const textColor = variant === 'dark' ? 'text-white' : 'text-[#111111]';
+  const textColor = variant === 'dark' ? 'text-[var(--text)]' : 'text-[#111111]';
 
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>

@@ -84,8 +84,8 @@ export function IsometricCourtroom() {
               <span
                 className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-black text-[11px] font-semibold transition-transform ${
                   isSelected
-                    ? 'scale-115 bg-[#EAB34B] text-black shadow-[0_0_24px_rgba(234,179,75,0.85)]'
-                    : 'bg-[#EAB34B]/80 text-black hover:scale-110 hover:bg-[#EAB34B]'
+                    ? 'scale-115 bg-[var(--accent)] text-[var(--text)] shadow-[0_0_24px_rgba(212,87,74,0.85)]'
+                    : 'bg-[var(--accent)]/85 text-[var(--text)] hover:scale-110 hover:bg-[var(--accent-hover)]'
                 }`}
               >
                 {spot.label}
@@ -96,14 +96,14 @@ export function IsometricCourtroom() {
       </div>
 
       {/* Interactive station caption bar */}
-      <div className="mx-auto max-w-4xl border-t border-white/15 pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="mx-auto max-w-4xl border-t border-[var(--border)] pt-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAB34B] text-xs font-semibold text-black">
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent)] text-xs font-semibold text-[var(--text)]">
             {active.label}
           </span>
           <div>
-            <p className="text-sm font-medium text-white">{active.role}</p>
-            <p className="text-xs text-slate-400">{active.detail}</p>
+            <p className="text-sm font-medium text-[var(--text)]">{active.role}</p>
+            <p className="text-xs text-[var(--text-muted)]">{active.detail}</p>
           </div>
         </div>
 
@@ -115,8 +115,8 @@ export function IsometricCourtroom() {
               onClick={() => setActiveId(spot.id)}
               className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs transition-colors ${
                 spot.id === activeId
-                  ? 'bg-white text-black font-medium'
-                  : 'border border-white/20 text-slate-300 hover:border-white/50'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] font-medium'
+                  : 'border border-[var(--border-light)] text-[var(--text-muted)] hover:border-[var(--text)]'
               }`}
             >
               {spot.shortName}

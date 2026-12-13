@@ -29,14 +29,14 @@ export function AppShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-black text-white px-4 py-6 border-r border-white/10">
+    <div className="flex h-full flex-col justify-between bg-[var(--bg)] text-[var(--text)] px-4 py-6 border-r border-[var(--border)]">
       <div>
         <div className="px-2 mb-6">
           <Link to="/" className="inline-block focus:outline-none">
             <CourtLogo variant="dark" className="h-10 w-auto" />
           </Link>
           <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-xs text-slate-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
             <span>{roleLabel}</span>
           </div>
         </div>
@@ -61,7 +61,7 @@ export function AppShell({
                     {item.icon}
                     {item.label}
                   </span>
-                  {isActive ? <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" /> : null}
+                  {isActive ? <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" /> : null}
                 </>
               )}
             </NavLink>

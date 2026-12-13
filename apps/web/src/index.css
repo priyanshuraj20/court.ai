@@ -1,14 +1,27 @@
 @import "tailwindcss";
 
+:root {
+  --bg: #0D0A08;
+  --surface: #16110D;
+  --border: #2A221B;
+  --border-light: #4A3F33;
+  --text: #F3ECDD;
+  --text-muted: #B9AE9A;
+  --accent: #D4574A;
+  --accent-hover: #E36B5D;
+  --on-accent: #FFF8F0;
+}
+
 @theme {
-  --color-obsidian: #000000;
-  --color-charcoal: #21201D;
-  --color-gold-accent: #EAB34B;
+  --color-obsidian: #0D0A08;
+  --color-charcoal: #16110D;
+  --color-accent: #D4574A;
   --font-sans: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
 }
 
 body {
@@ -21,17 +34,6 @@ body {
   font-family: var(--font-sans);
   font-weight: 500;
   letter-spacing: -0.03em;
-}
-
-.bg-hatch-dark {
-  background-color: #090909;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.04) 0px,
-    rgba(255, 255, 255, 0.04) 1px,
-    transparent 1px,
-    transparent 14px
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {

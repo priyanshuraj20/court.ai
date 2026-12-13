@@ -30,7 +30,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
         <div className="w-full max-w-md mx-auto my-auto py-8">
           <div className="mb-8">
             <span className="inline-flex items-center gap-2 rounded-full bg-black/5 px-3.5 py-1 text-xs font-medium text-[#111111] mb-4">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               Educational Prototype
             </span>
             <h1 className="heading-editorial text-3xl sm:text-4xl text-[#111111]">{title}</h1>
@@ -47,7 +47,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
         </p>
       </div>
 
-      <aside className="hidden lg:flex flex-col items-center justify-center bg-black text-white px-12 border-l border-white/10">
+      <aside className="hidden lg:flex flex-col items-center justify-center bg-[var(--bg)] text-[var(--text)] px-12 border-l border-[var(--border)]">
         <div className="max-w-sm text-center space-y-4">
           <div className="flex justify-center">
             <CourtLogo variant="dark" className="h-14 w-auto" />

@@ -39,14 +39,14 @@ export function WorkflowScreenPreview({ stepIndex, screenSrc, screenAlt }: Workf
   const preview = PREVIEW_ROWS[stepIndex] ?? PREVIEW_ROWS[0]!;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-white/15 bg-[#121212]">
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 bg-[#0A0A0A]">
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+      <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5 bg-[var(--bg)]">
         <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-light)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-light)]" />
+          <span className="h-2.5 w-2.5 rounded-full bg-[var(--border-light)]" />
         </div>
-        <span className="text-[11px] text-slate-400">{preview.badge}</span>
+        <span className="text-[11px] text-[var(--text-muted)]">{preview.badge}</span>
       </div>
 
       {!imgFailed ? (
@@ -57,11 +57,11 @@ export function WorkflowScreenPreview({ stepIndex, screenSrc, screenAlt }: Workf
           className="aspect-[16/9] w-full object-cover"
         />
       ) : (
-        <div className="p-6 sm:p-8 space-y-4 bg-[#121212]">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
-            <p className="text-sm font-medium text-white">{preview.title}</p>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] text-slate-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" />
+        <div className="p-6 sm:p-8 space-y-4 bg-[var(--surface)]">
+          <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+            <p className="text-sm font-medium text-[var(--text)]">{preview.title}</p>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg)] border border-[var(--border)] px-2.5 py-0.5 text-[11px] text-[var(--text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
               Preview
             </span>
           </div>
@@ -69,7 +69,7 @@ export function WorkflowScreenPreview({ stepIndex, screenSrc, screenAlt }: Workf
             {preview.lines.map((line) => (
               <div
                 key={line}
-                className="rounded-lg border border-white/10 bg-black/60 px-3.5 py-2.5 text-xs text-slate-300"
+                className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2.5 text-xs text-[var(--text-muted)]"
               >
                 {line}
               </div>

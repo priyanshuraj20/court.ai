@@ -46,7 +46,7 @@ export function CasesPage() {
       render: (c) => (
         <Link
           to={`/court-staff/cases/${c.id}`}
-          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]"
+          className="font-mono text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]"
         >
           {c.caseNumber}
         </Link>

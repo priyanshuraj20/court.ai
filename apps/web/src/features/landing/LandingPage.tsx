@@ -122,28 +122,28 @@ export function LandingPage() {
             : '/login';
 
   return (
-    <div id="top" className="min-h-screen bg-black text-white">
+    <div id="top" className="min-h-screen bg-[var(--bg)] text-[var(--text)]">
       {/* Navigation */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/95">
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95">
         <div className="mx-auto flex max-w-[1320px] items-center justify-between px-6 py-4">
           <a href="#top" className="focus:outline-none">
             <CourtLogo variant="dark" className="h-9 w-auto" />
           </a>
 
           <nav
-            className="hidden md:flex items-center gap-8 text-sm text-slate-300"
+            className="hidden md:flex items-center gap-8 text-sm text-[var(--text-muted)]"
             aria-label="Primary"
           >
-            <a href="#problem" className="hover:text-white transition-colors">
+            <a href="#problem" className="hover:text-[var(--text)] transition-colors">
               The problem
             </a>
-            <a href="#how-it-works" className="hover:text-white transition-colors">
+            <a href="#how-it-works" className="hover:text-[var(--text)] transition-colors">
               How it works
             </a>
-            <a href="#metrics" className="hover:text-white transition-colors">
+            <a href="#metrics" className="hover:text-[var(--text)] transition-colors">
               Metrics
             </a>
-            <a href="#safety" className="hover:text-white transition-colors">
+            <a href="#safety" className="hover:text-[var(--text)] transition-colors">
               Safety
             </a>
           </nav>
@@ -151,7 +151,7 @@ export function LandingPage() {
           <div className="hidden md:flex items-center">
             <Link
               to={workspaceHref}
-              className="rounded-full bg-[#EAB34B] px-5 py-2 text-sm font-medium text-black hover:bg-[#dfa73b] transition-colors"
+              className="rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
               Open workspace
             </Link>
@@ -161,34 +161,34 @@ export function LandingPage() {
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
-            className="md:hidden rounded-full border border-white/20 p-2 text-slate-200"
+            className="md:hidden rounded-full border border-[var(--border-light)] p-2 text-[var(--text)]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
         {mobileOpen ? (
-          <div className="md:hidden border-t border-white/10 bg-black px-6 py-4 space-y-3 text-sm">
-            <a href="#problem" onClick={() => setMobileOpen(false)} className="block text-slate-300">
+          <div className="md:hidden border-t border-[var(--border)] bg-[var(--bg)] px-6 py-4 space-y-3 text-sm">
+            <a href="#problem" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
               The problem
             </a>
             <a
               href="#how-it-works"
               onClick={() => setMobileOpen(false)}
-              className="block text-slate-300"
+              className="block text-[var(--text-muted)]"
             >
               How it works
             </a>
-            <a href="#metrics" onClick={() => setMobileOpen(false)} className="block text-slate-300">
+            <a href="#metrics" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
               Metrics
             </a>
-            <a href="#safety" onClick={() => setMobileOpen(false)} className="block text-slate-300">
+            <a href="#safety" onClick={() => setMobileOpen(false)} className="block text-[var(--text-muted)]">
               Safety
             </a>
             <Link
               to={workspaceHref}
               onClick={() => setMobileOpen(false)}
-              className="inline-block rounded-full bg-[#EAB34B] px-5 py-2 text-sm font-medium text-black"
+              className="inline-block rounded-full bg-[var(--accent)] px-5 py-2 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)]"
             >
               Open workspace
             </Link>
@@ -196,24 +196,33 @@ export function LandingPage() {
         ) : null}
       </header>
 
-      {/* 1. HERO (black + full-bleed courtroom photo) */}
-      <section className="relative overflow-hidden bg-black py-28 sm:py-36">
+      {/* 1. HERO (warm black overlay + full-bleed courtroom photo) */}
+      <section className="relative overflow-hidden bg-[var(--bg)] py-28 sm:py-36">
         <div className="absolute inset-0">
           <SafeImage
             src="/photos/hero-court.jpg"
             alt="Traditional Indian court registry office with stacked paper case files"
             className="h-full w-full object-cover"
-            placeholderClassName="bg-black"
+            placeholderClassName="bg-[var(--bg)]"
           />
-          <div className="absolute inset-0 bg-black/65" />
+          <div
+            className="absolute inset-0"
+            style={{ backgroundColor: 'rgba(13, 10, 8, 0.62)' }}
+          />
         </div>
 
         <div className="relative mx-auto max-w-[1100px] px-6 text-center space-y-8">
-          <h1 className="heading-editorial text-[clamp(42px,6.5vw,88px)] leading-[1.04] text-white">
+          <h1
+            className="heading-editorial text-[clamp(42px,6.5vw,88px)] leading-[1.04] text-[var(--text)]"
+            style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
+          >
             Case files, hearings and orders. In one place.
           </h1>
 
-          <p className="mx-auto max-w-2xl text-base sm:text-lg text-slate-200 leading-relaxed">
+          <p
+            className="mx-auto max-w-2xl text-base sm:text-lg text-[var(--text)] leading-relaxed"
+            style={{ textShadow: '0 2px 24px rgba(0, 0, 0, 0.55)' }}
+          >
             COURT AI is an independent prototype that connects case records, document search,
             hearing transcripts and plain-language updates, with access control and human review.
           </p>
@@ -221,48 +230,48 @@ export function LandingPage() {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               to={workspaceHref}
-              className="rounded-full bg-[#EAB34B] px-7 py-3 text-sm font-medium text-black hover:bg-[#dfa73b] transition-colors"
+              className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
             >
               Open workspace
             </Link>
             <a
               href="#how-it-works"
-              className="rounded-full border border-white/40 bg-black/30 px-7 py-3 text-sm font-medium text-white hover:border-white transition-colors"
+              className="rounded-full border border-[var(--border-light)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
             >
               See how it works
             </a>
           </div>
 
-          <p className="pt-8 text-xs tracking-wide text-slate-300">
+          <p className="pt-8 text-xs tracking-wide text-[var(--text-muted)]">
             Prototype. Synthetic data. Not an official court system.
           </p>
         </div>
       </section>
 
-      {/* 2. THE PROBLEM (black editorial split) */}
-      <section id="problem" className="bg-black text-white pt-28 pb-16 border-t border-white/10">
+      {/* 2. THE PROBLEM (warm black editorial split) */}
+      <section id="problem" className="bg-[var(--bg)] text-[var(--text)] pt-28 pb-16 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
                 The problem
               </span>
             </div>
 
             <div className="lg:col-span-8 space-y-8">
-              <h2 className="heading-editorial text-[clamp(36px,5vw,68px)] leading-[1.06] text-white">
+              <h2 className="heading-editorial text-[clamp(36px,5vw,68px)] leading-[1.06] text-[var(--text)]">
                 Court work is slow because information is scattered.
               </h2>
 
               <a
                 href="#how-it-works"
-                className="inline-block rounded-full border border-white/30 px-6 py-2.5 text-sm font-medium text-white hover:border-white transition-colors"
+                className="inline-block rounded-full border border-[var(--border-light)] bg-transparent px-6 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
               >
                 See how it works
               </a>
 
-              <div className="border-t border-white/15 pt-8 space-y-5 max-w-2xl text-base text-slate-300 leading-relaxed">
+              <div className="border-t border-[var(--border)] pt-8 space-y-5 max-w-2xl text-base text-[var(--text-muted)] leading-relaxed">
                 <p>
                   Every case creates connected tasks: registering filings, organising scanned
                   bundles, scheduling hearings, transcribing spoken submissions, and communicating
@@ -286,34 +295,34 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 3. HOW A CASE FLOWS (black vertical timeline + workflow UI previews) */}
-      <section id="how-it-works" className="bg-black text-white py-28 border-t border-white/10">
+      {/* 3. HOW A CASE FLOWS (warm black vertical timeline + workflow UI previews) */}
+      <section id="how-it-works" className="bg-[var(--bg)] text-[var(--text)] py-28 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6 space-y-20">
           <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               How a case flows
             </span>
-            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-white">
+            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-[var(--text)]">
               Five steps from registration to citizen update.
             </h2>
           </div>
 
-          <div className="relative border-l border-white/15 pl-8 sm:pl-12 space-y-20">
+          <div className="relative border-l border-[var(--border)] pl-8 sm:pl-12 space-y-20">
             {WORKFLOW_STEPS.map((step, index) => (
               <div
                 key={step.title}
                 className="relative grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
               >
                 <span
-                  className="absolute -left-[37px] sm:-left-[53px] top-2 h-2.5 w-2.5 rounded-full bg-[#EAB34B]"
+                  className="absolute -left-[37px] sm:-left-[53px] top-2 h-2.5 w-2.5 rounded-full bg-[var(--accent)]"
                   aria-hidden="true"
                 />
                 <div className="lg:col-span-5 space-y-3">
-                  <h3 className="heading-editorial text-2xl sm:text-3xl text-white">
+                  <h3 className="heading-editorial text-2xl sm:text-3xl text-[var(--text)]">
                     {step.title}
                   </h3>
-                  <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
+                  <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
                     {step.description}
                   </p>
                 </div>
@@ -331,15 +340,15 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 4. NUMBERS STAIRCASE (black hatch columns + gold top border) */}
-      <section id="metrics" className="bg-black text-white py-28 border-t border-white/10">
+      {/* 4. NUMBERS STAIRCASE (surface columns + brick-red top border) */}
+      <section id="metrics" className="bg-[var(--bg)] text-[var(--text)] py-28 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6 space-y-16">
           <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               Measured status
             </span>
-            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-white">
+            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-[var(--text)]">
               Prototype scope and test measurements.
             </h2>
           </div>
@@ -348,41 +357,47 @@ export function LandingPage() {
             {PROJECT_METRICS.map((metric, idx) => (
               <div
                 key={metric.id}
-                className={`bg-hatch-dark border-t-2 border-[#EAB34B] p-6 min-h-[200px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
+                className={`bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-[var(--accent)] p-6 min-h-[200px] flex flex-col justify-between ${STAIRCASE_OFFSETS[idx] ?? ''}`}
               >
-                <p className="heading-editorial text-4xl sm:text-5xl text-white">
-                  {formatMetricValue(metric.value)}
-                </p>
-                <p className="mt-6 text-sm text-slate-300">{metric.label}</p>
+                {metric.value === null ? (
+                  <p className="text-base font-normal text-[var(--text-muted)]">
+                    {formatMetricValue(metric.value)}
+                  </p>
+                ) : (
+                  <p className="heading-editorial text-4xl sm:text-5xl text-[var(--text)]">
+                    {formatMetricValue(metric.value)}
+                  </p>
+                )}
+                <p className="mt-6 text-sm text-[var(--text-muted)]">{metric.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. BARRIERS / FOUR FRICTIONS (ss2 placement: crisp white 1px bordered grid right after Numbers) */}
-      <section className="bg-white text-[#111111] py-28">
+      {/* 5. BARRIERS / FOUR FRICTIONS (surface section + warm black 1px bordered grid) */}
+      <section className="bg-[var(--surface)] text-[var(--text)] py-28 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6 space-y-12">
           <div className="space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full bg-black/5 px-4 py-1.5 text-xs font-medium text-[#111111]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--bg)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               Barriers in daily court work
             </span>
-            <h2 className="heading-editorial text-[clamp(34px,4.5vw,58px)] leading-[1.06] text-[#111111] max-w-2xl">
+            <h2 className="heading-editorial text-[clamp(34px,4.5vw,58px)] leading-[1.06] text-[var(--text)] max-w-2xl">
               Four frictions across the case lifecycle.
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-black/15">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--border)]">
             {FRICTIONS.map((item) => {
               const Illustration = item.illustration;
               return (
                 <div
                   key={item.title}
-                  className="flex flex-col justify-between border-r border-b border-black/15 bg-white"
+                  className="flex flex-col justify-between border-r border-b border-[var(--border)] bg-[var(--bg)]"
                 >
                   <div>
-                    <div className="h-48 w-full overflow-hidden border-b border-black/10">
+                    <div className="h-48 w-full overflow-hidden border-b border-[var(--border)]">
                       <SafeImage
                         src={item.photoSrc}
                         alt={item.photoAlt}
@@ -392,8 +407,8 @@ export function LandingPage() {
                     </div>
 
                     <div className="p-7 pb-0">
-                      <h3 className="heading-editorial text-2xl text-[#111111]">{item.title}</h3>
-                      <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+                      <h3 className="heading-editorial text-2xl text-[var(--text)]">{item.title}</h3>
+                      <p className="mt-3 text-sm text-[var(--text-muted)] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
@@ -402,7 +417,7 @@ export function LandingPage() {
                   <div className="p-7 pt-6">
                     <a
                       href="#how-it-works"
-                      className="text-sm font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309] transition-colors"
+                      className="text-sm font-medium text-[var(--text)] underline underline-offset-4 hover:text-[var(--accent-hover)] transition-colors"
                     >
                       See how it works
                     </a>
@@ -414,55 +429,55 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 6. HOW WE KEEP IT SAFE (black editorial 3-column) */}
-      <section id="safety" className="bg-black text-white py-28 border-t border-white/10">
+      {/* 6. HOW WE KEEP IT SAFE (warm black editorial 3-column) */}
+      <section id="safety" className="bg-[var(--bg)] text-[var(--text)] py-28 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6 space-y-16">
           <div className="max-w-3xl space-y-4">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
               How we keep it safe
             </span>
-            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-white">
+            <h2 className="heading-editorial text-[clamp(34px,4.5vw,60px)] leading-[1.06] text-[var(--text)]">
               Access rules and human review stay in charge.
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
             {SAFETY_PILLARS.map((pillar) => (
-              <div key={pillar.title} className="space-y-4 border-t border-white/20 pt-6">
-                <span className="block text-3xl font-serif leading-none text-[#EAB34B]" aria-hidden="true">
+              <div key={pillar.title} className="space-y-4 border-t border-[var(--border)] pt-6">
+                <span className="block text-3xl font-serif leading-none text-[var(--accent)]" aria-hidden="true">
                   “
                 </span>
-                <h3 className="heading-editorial text-2xl text-white">{pillar.title}</h3>
-                <p className="text-sm text-slate-300 leading-relaxed">{pillar.description}</p>
+                <h3 className="heading-editorial text-2xl text-[var(--text)]">{pillar.title}</h3>
+                <p className="text-sm text-[var(--text-muted)] leading-relaxed">{pillar.description}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 7. CTA BAND (warm charcoal #21201D block inside black) */}
-      <section className="bg-black py-24 border-t border-white/10">
+      {/* 7. CTA BAND (surface block inside warm black) */}
+      <section className="bg-[var(--bg)] py-24 border-t border-[var(--border)]">
         <div className="mx-auto max-w-[1320px] px-6">
-          <div className="bg-[#21201D] px-8 py-14 sm:px-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+          <div className="bg-[var(--surface)] border border-[var(--border)] px-8 py-14 sm:px-14 flex flex-col md:flex-row md:items-center md:justify-between gap-8">
             <div className="space-y-2">
-              <h2 className="heading-editorial text-3xl sm:text-5xl text-white">
+              <h2 className="heading-editorial text-3xl sm:text-5xl text-[var(--text)]">
                 Try the prototype.
               </h2>
-              <p className="text-sm text-slate-300">
+              <p className="text-sm text-[var(--text-muted)]">
                 Sign in with your platform account or accept a Court Admin invitation.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <Link
                 to={workspaceHref}
-                className="rounded-full bg-white px-7 py-3 text-sm font-medium text-black hover:bg-slate-200 transition-colors"
+                className="rounded-full bg-[var(--accent)] px-7 py-3 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--accent-hover)] transition-colors"
               >
                 Open workspace
               </Link>
               <Link
                 to="/accept-invitation"
-                className="rounded-full border border-white/30 px-7 py-3 text-sm font-medium text-white hover:border-white transition-colors"
+                className="rounded-full border border-[var(--border-light)] bg-transparent px-7 py-3 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
               >
                 Accept invitation
               </Link>
@@ -471,28 +486,28 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 8. FOOTER (black) */}
-      <footer className="border-t border-white/10 bg-black py-16">
+      {/* 8. FOOTER (warm black) */}
+      <footer className="border-t border-[var(--border)] bg-[var(--bg)] py-16">
         <div className="mx-auto max-w-[1320px] px-6 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <CourtLogo variant="dark" className="h-10 w-auto" />
-            <nav className="flex flex-wrap gap-8 text-sm text-slate-300" aria-label="Footer">
-              <a href="#problem" className="hover:text-white transition-colors">
+            <nav className="flex flex-wrap gap-8 text-sm text-[var(--text-muted)]" aria-label="Footer">
+              <a href="#problem" className="hover:text-[var(--text)] transition-colors">
                 The problem
               </a>
-              <a href="#how-it-works" className="hover:text-white transition-colors">
+              <a href="#how-it-works" className="hover:text-[var(--text)] transition-colors">
                 How it works
               </a>
-              <a href="#metrics" className="hover:text-white transition-colors">
+              <a href="#metrics" className="hover:text-[var(--text)] transition-colors">
                 Metrics
               </a>
-              <Link to={workspaceHref} className="hover:text-white transition-colors">
+              <Link to={workspaceHref} className="hover:text-[var(--text)] transition-colors">
                 Open workspace
               </Link>
             </nav>
           </div>
 
-          <p className="border-t border-white/10 pt-8 text-xs text-slate-400">
+          <p className="border-t border-[var(--border)] pt-8 text-xs text-[var(--text-muted)]">
             COURT AI is an independent educational prototype. Not an official court deployment.
           </p>
         </div>

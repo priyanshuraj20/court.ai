@@ -51,7 +51,7 @@ export function PortalPendingPage() {
           <CourtLogo variant="light" />
         </div>
         <span className="inline-flex items-center gap-2 rounded-full bg-black/5 px-3.5 py-1 text-xs font-medium text-[#111111]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
           Account Active
         </span>
         <h1 className="heading-editorial text-2xl text-[#111111]">Welcome, {user?.name}</h1>

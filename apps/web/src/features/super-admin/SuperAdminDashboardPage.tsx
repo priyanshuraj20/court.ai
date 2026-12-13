@@ -95,7 +95,7 @@ export function SuperAdminDashboardPage() {
         {statCards.map((card) => (
           <div
             key={card.label}
-            className="rounded-xl border border-black/10 border-t-2 border-t-[#EAB34B] bg-white p-5"
+            className="rounded-xl border border-black/10 border-t-2 border-t-[var(--accent)] bg-white p-5"
           >
             <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               {card.label}
@@ -110,7 +110,7 @@ export function SuperAdminDashboardPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="heading-editorial text-lg text-[#111111]">Recent Court Organisations</h2>
-          <Link to="/super-admin/courts" className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]">
+          <Link to="/super-admin/courts" className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]">
             View all
           </Link>
         </div>
@@ -127,7 +127,7 @@ export function SuperAdminDashboardPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="heading-editorial text-lg text-[#111111]">Recent Platform Activity</h2>
-          <Link to="/super-admin/audit-logs" className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[#B45309]">
+          <Link to="/super-admin/audit-logs" className="text-xs font-medium text-[#111111] underline underline-offset-4 hover:text-[var(--accent)]">
             View full audit log
           </Link>
         </div>
