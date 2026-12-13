@@ -12,9 +12,9 @@ export function CourtLogo({
   const textColor = variant === 'dark' ? 'text-[var(--text)]' : 'text-[#111111]';
 
   return (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      <img src={src} alt="COURT AI mark" className="h-8 w-8 shrink-0 object-contain" />
-      <span className={`heading-editorial text-lg tracking-[-0.02em] ${textColor}`}>
+    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+      <img src={src} alt="COURT AI mark" className="h-10 w-10 shrink-0 object-contain" />
+      <span className={`heading-editorial text-xl tracking-[-0.02em] ${textColor}`}>
         court ai
       </span>
     </div>

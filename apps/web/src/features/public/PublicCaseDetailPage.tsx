@@ -39,8 +39,8 @@ export function PublicCaseDetailPage() {
       <header className="border-b border-[#2A221B] bg-[#0D0A08]/95">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-3">
-            <img src="/court-ai-mark-on-dark.svg" alt="COURT AI" className="h-9 w-auto" />
-            <span className="text-base font-medium tracking-tight text-[#F3ECDD]">court ai</span>
+            <img src="/court-ai-mark-on-dark.svg" alt="COURT AI" className="h-10 w-10 object-contain" />
+            <span className="heading-editorial text-xl tracking-[-0.02em] text-[#F3ECDD]">court ai</span>
           </Link>
           <Link to="/cases" className="inline-flex items-center gap-1.5 text-sm text-[#B9AE9A] hover:text-[#F3ECDD]">
             <ArrowLeft className="h-4 w-4" />
