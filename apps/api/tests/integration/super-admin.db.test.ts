@@ -221,4 +221,23 @@ describe.skipIf(!hasLiveDb)('Super Admin & Auth PostgreSQL Integration', () => {
       .send({ email: 'admin@ddc.local', password: 'Password@123' });
     expect(reloginRes.status).toBe(403);
   });
+
+  it('revokes refresh cookie and writes AUTH_LOGOUT audit log on logout', async () => {
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'sa-test@courtai.local', password: 'SuperPass@123' });
+    expect(loginRes.status).toBe(200);
+    const cookies = loginRes.headers['set-cookie'] as unknown as string[];
+    const refreshCookie = cookies.find((c) => c.startsWith('courtai_refresh='));
+
+    const logoutRes = await request(app)
+      .post('/api/v1/auth/logout')
+      .set('Cookie', refreshCookie!);
+    expect(logoutRes.status).toBe(200);
+
+    const logoutAudit = await prisma.auditLog.findFirst({
+      where: { actorId: superAdminId, action: 'AUTH_LOGOUT' },
+    });
+    expect(logoutAudit).toBeTruthy();
+  });
 });

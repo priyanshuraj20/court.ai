@@ -5,6 +5,7 @@ import { LoadingSkeleton } from './components/FeedbackStates';
 import { AcceptInvitationPage } from './features/auth/AcceptInvitationPage';
 import { ForbiddenPage, PortalPendingPage } from './features/auth/ForbiddenPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { LandingPage } from './features/landing/LandingPage';
 import { AuditLogsPage } from './features/super-admin/AuditLogsPage';
 import { CourtsPage } from './features/super-admin/CourtsPage';
 import { InvitationsPage } from './features/super-admin/InvitationsPage';
@@ -37,21 +38,13 @@ function RoleGuard({ allowed, children }: { allowed: AnyUserRole[]; children: Re
   return <>{children}</>;
 }
 
-function HomeRedirect() {
-  const { user, isInitializing } = useAuth();
-  if (isInitializing) return null;
-  if (!user) return <Navigate to="/login" replace />;
-  if (user.role === 'SUPER_ADMIN') return <Navigate to="/super-admin/dashboard" replace />;
-  return <Navigate to="/portal-pending" replace />;
-}
-
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route path="/" element={<HomeRedirect />} />
+            <Route path="/" element={<LandingPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />

@@ -21,6 +21,7 @@ export function CourtsPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'active' | 'inactive' | ''>('');
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editingCourt, setEditingCourt] = useState<CourtDTO | null>(null);
@@ -56,6 +57,7 @@ export function CourtsPage() {
       });
     },
     onSuccess: () => {
+      setActionError(null);
       setFormOpen(false);
       setSuccessMsg(editingCourt ? 'Court updated.' : 'Court created successfully.');
       void queryClient.invalidateQueries({ queryKey: ['super-admin'] });
@@ -77,9 +79,15 @@ export function CourtsPage() {
   const deactivateMutation = useMutation({
     mutationFn: (courtId: string) => deactivateCourt(courtId),
     onSuccess: () => {
+      setActionError(null);
       setDeactivatingCourt(null);
       setSuccessMsg('Court deactivated and court user sessions revoked.');
       void queryClient.invalidateQueries({ queryKey: ['super-admin'] });
+    },
+    onError: (err) => {
+      setSuccessMsg(null);
+      setDeactivatingCourt(null);
+      setActionError(err instanceof Error ? err.message : 'Failed to deactivate court.');
     },
   });
 
@@ -175,6 +183,7 @@ export function CourtsPage() {
       </div>
 
       {successMsg ? <SuccessBanner message={successMsg} /> : null}
+      {actionError ? <ErrorBanner message={actionError} /> : null}
 
       <div className="flex flex-wrap items-center gap-3">
         <TextInput

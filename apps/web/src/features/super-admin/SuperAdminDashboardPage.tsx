@@ -62,8 +62,16 @@ export function SuperAdminDashboardPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Platform Overview</h1>
-          <p className="text-sm text-slate-600">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+              Platform Overview
+            </h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+              Live Database
+            </span>
+          </div>
+          <p className="mt-0.5 text-sm text-slate-600">
             Court organisations, Court Admin onboarding status, and platform activity.
           </p>
         </div>
@@ -85,8 +93,13 @@ export function SuperAdminDashboardPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => (
-          <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-5">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{card.label}</p>
+          <div
+            key={card.label}
+            className="rounded-xl border border-slate-200 border-t-2 border-t-[#EAB34B] bg-white p-5"
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              {card.label}
+            </p>
             <p className="mt-2 text-3xl font-semibold tabular-nums text-slate-900">{card.value}</p>
           </div>
         ))}

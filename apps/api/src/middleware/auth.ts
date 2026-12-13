@@ -17,6 +17,7 @@ export async function resolveAuthUser(userId: string): Promise<AuthUserDTO | nul
       userCourtRoles: {
         where: { status: 'active' },
         include: { court: true },
+        orderBy: { createdAt: 'asc' },
         take: 1,
       },
     },

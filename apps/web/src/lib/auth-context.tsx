@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type {
   AcceptInvitationRequestDTO,
@@ -23,6 +24,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUserDTO | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
 
@@ -30,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     registerSessionLostHandler(() => {
       setAccessToken(null);
       setUser(null);
+      queryClient.clear();
     });
 
     let active = true;
@@ -48,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [queryClient]);
 
   const login = useCallback(async (payload: LoginRequestDTO): Promise<AuthUserDTO> => {
     const res = await apiRequest<AuthSessionDTO>('/auth/login', {
@@ -83,8 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setAccessToken(null);
       setUser(null);
+      queryClient.clear();
     }
-  }, []);
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider value={{ user, isInitializing, login, acceptInvitation, logout }}>

@@ -150,4 +150,15 @@ describe('API RBAC, Validation & Error Contract', () => {
     expect(res.status).toBe(422);
     expect(res.body.error.code).toBe('VALIDATION_ERROR');
   });
+
+  it('returns 400 BAD_REQUEST on malformed JSON payload', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .set('Content-Type', 'application/json')
+      .send('{"email": "bad-json"');
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('BAD_REQUEST');
+    expect(res.body.error.correlationId).toBeTruthy();
+  });
 });

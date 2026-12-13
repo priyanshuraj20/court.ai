@@ -156,21 +156,30 @@ export async function refreshSession(rawRefreshToken: string | undefined): Promi
   };
 }
 
-export async function logout(rawRefreshToken: string | undefined, actorId?: string): Promise<void> {
+export async function logout(rawRefreshToken: string | undefined): Promise<void> {
   if (!rawRefreshToken) return;
   const tokenHash = hashToken(rawRefreshToken);
-  await prisma.refreshToken.updateMany({
-    where: { tokenHash, revokedAt: null },
-    data: { revokedAt: new Date() },
+  const existing = await prisma.refreshToken.findUnique({
+    where: { tokenHash },
+    select: { id: true, userId: true, revokedAt: true },
   });
-  if (actorId) {
-    await recordAudit({
-      actorId,
-      action: 'AUTH_LOGOUT',
-      targetType: 'user',
-      targetId: actorId,
+  if (!existing) return;
+
+  if (!existing.revokedAt) {
+    await prisma.refreshToken.update({
+      where: { id: existing.id },
+      data: { revokedAt: new Date() },
     });
   }
+
+  const authUser = await resolveAuthUser(existing.userId);
+  await recordAudit({
+    actorId: existing.userId,
+    courtId: authUser?.courtId ?? null,
+    action: 'AUTH_LOGOUT',
+    targetType: 'user',
+    targetId: existing.userId,
+  });
 }
 
 export async function acceptCourtAdminInvitation(

@@ -1,18 +1,9 @@
 import type { Prisma } from '@prisma/client';
-import type {
-  CourtDTO,
-  CourtInvitationDTO,
-  CreateInvitationResponseDTO,
-  InvitationStatus,
-  PaginationMeta,
-  SuperAdminDashboardDTO,
-} from '@court-ai/shared-types';
+import type { CourtDTO, PaginationMeta, SuperAdminDashboardDTO } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
-import { getEnv } from '../../config/env.js';
-import { generateRandomToken, hashToken } from '../../utils/crypto.js';
-import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
+import { ConflictError, NotFoundError } from '../../utils/errors.js';
 import { listAuditLogs, recordAudit } from '../audit/audit.service.js';
-import type { CreateCourtInput, CreateInvitationInput, UpdateCourtInput } from './courts.schemas.js';
+import type { CreateCourtInput, UpdateCourtInput } from './courts.schemas.js';
 
 function mapCourt(row: {
   id: string;
@@ -37,40 +28,6 @@ function mapCourt(row: {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     ...(row._count ? { _count: row._count } : {}),
-  };
-}
-
-function computeInvitationStatus(inv: {
-  usedAt: Date | null;
-  revokedAt: Date | null;
-  expiresAt: Date;
-}): InvitationStatus {
-  if (inv.usedAt) return 'accepted';
-  if (inv.revokedAt) return 'revoked';
-  if (inv.expiresAt <= new Date()) return 'expired';
-  return 'pending';
-}
-
-function mapInvitation(row: {
-  id: string;
-  courtId: string;
-  court: { name: string };
-  email: string;
-  expiresAt: Date;
-  usedAt: Date | null;
-  revokedAt: Date | null;
-  createdAt: Date;
-}): CourtInvitationDTO {
-  return {
-    id: row.id,
-    courtId: row.courtId,
-    courtName: row.court.name,
-    email: row.email,
-    status: computeInvitationStatus(row),
-    expiresAt: row.expiresAt.toISOString(),
-    usedAt: row.usedAt ? row.usedAt.toISOString() : null,
-    revokedAt: row.revokedAt ? row.revokedAt.toISOString() : null,
-    createdAt: row.createdAt.toISOString(),
   };
 }
 
@@ -284,134 +241,4 @@ export async function deactivateCourt(
   });
 
   return mapCourt(deactivated);
-}
-
-export async function createCourtAdminInvitation(
-  input: CreateInvitationInput,
-  actorId: string,
-  correlationId?: string,
-): Promise<CreateInvitationResponseDTO> {
-  const court = await prisma.court.findUnique({ where: { id: input.courtId } });
-  if (!court) {
-    throw new NotFoundError('Court not found');
-  }
-  if (court.status !== 'active') {
-    throw new BadRequestError('Cannot invite a Court Admin to an inactive court');
-  }
-
-  const normalizedEmail = input.email.trim().toLowerCase();
-  const rawToken = generateRandomToken(32);
-  const tokenHash = hashToken(rawToken);
-  const expiresAt = new Date(Date.now() + input.expiresInHours * 60 * 60 * 1000);
-
-  const invitation = await prisma.$transaction(async (tx) => {
-    const inv = await tx.courtInvitation.create({
-      data: {
-        tokenHash,
-        courtId: court.id,
-        email: normalizedEmail,
-        expiresAt,
-        createdBy: actorId,
-      },
-      include: { court: { select: { name: true } } },
-    });
-
-    await recordAudit(
-      {
-        actorId,
-        courtId: court.id,
-        action: 'COURT_ADMIN_INVITED',
-        targetType: 'court_invitation',
-        targetId: inv.id,
-        correlationId,
-        metadata: { email: normalizedEmail, expiresAt: expiresAt.toISOString() },
-      },
-      tx,
-    );
-    return inv;
-  });
-
-  const env = getEnv();
-  const inviteUrl = `${env.APP_BASE_URL}/accept-invitation?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
-
-  return {
-    invitation: mapInvitation(invitation),
-    oneTimeToken: rawToken,
-    inviteUrl,
-  };
-}
-
-export async function listCourtInvitations(params: {
-  page: number;
-  pageSize: number;
-  courtId?: string;
-}): Promise<{ items: CourtInvitationDTO[]; meta: PaginationMeta }> {
-  const where: Prisma.CourtInvitationWhereInput = {
-    ...(params.courtId ? { courtId: params.courtId } : {}),
-  };
-  const skip = (params.page - 1) * params.pageSize;
-
-  const [total, rows] = await Promise.all([
-    prisma.courtInvitation.count({ where }),
-    prisma.courtInvitation.findMany({
-      where,
-      include: { court: { select: { name: true } } },
-      orderBy: { createdAt: 'desc' },
-      skip,
-      take: params.pageSize,
-    }),
-  ]);
-
-  return {
-    items: rows.map(mapInvitation),
-    meta: {
-      page: params.page,
-      pageSize: params.pageSize,
-      total,
-      totalPages: Math.max(1, Math.ceil(total / params.pageSize)),
-    },
-  };
-}
-
-export async function revokeCourtInvitation(
-  invitationId: string,
-  actorId: string,
-  correlationId?: string,
-): Promise<CourtInvitationDTO> {
-  const existing = await prisma.courtInvitation.findUnique({
-    where: { id: invitationId },
-    include: { court: { select: { name: true } } },
-  });
-  if (!existing) {
-    throw new NotFoundError('Invitation not found');
-  }
-  if (existing.usedAt) {
-    throw new ConflictError('Accepted invitations cannot be revoked');
-  }
-  if (existing.revokedAt) {
-    throw new ConflictError('Invitation is already revoked');
-  }
-
-  const revoked = await prisma.$transaction(async (tx) => {
-    const inv = await tx.courtInvitation.update({
-      where: { id: invitationId },
-      data: { revokedAt: new Date() },
-      include: { court: { select: { name: true } } },
-    });
-
-    await recordAudit(
-      {
-        actorId,
-        courtId: inv.courtId,
-        action: 'COURT_ADMIN_INVITATION_REVOKED',
-        targetType: 'court_invitation',
-        targetId: inv.id,
-        correlationId,
-      },
-      tx,
-    );
-    return inv;
-  });
-
-  return mapInvitation(revoked);
 }

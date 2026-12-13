@@ -27,6 +27,7 @@ export function InvitationsPage() {
   const [createdSecret, setCreatedSecret] = useState<CreateInvitationResponseDTO | null>(null);
   const [revokingInvite, setRevokingInvite] = useState<CourtInvitationDTO | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['super-admin', 'invitations', page],
@@ -46,6 +47,7 @@ export function InvitationsPage() {
         expiresInHours: Number(expiresInHours) || 48,
       }),
     onSuccess: (res) => {
+      setActionError(null);
       setFormOpen(false);
       setEmail('');
       setCreatedSecret(res);
@@ -68,9 +70,15 @@ export function InvitationsPage() {
   const revokeMutation = useMutation({
     mutationFn: (id: string) => revokeInvitation(id),
     onSuccess: () => {
+      setActionError(null);
       setRevokingInvite(null);
       setSuccessMsg('Invitation revoked.');
       void queryClient.invalidateQueries({ queryKey: ['super-admin'] });
+    },
+    onError: (err) => {
+      setSuccessMsg(null);
+      setRevokingInvite(null);
+      setActionError(err instanceof Error ? err.message : 'Failed to revoke invitation.');
     },
   });
 
@@ -138,6 +146,7 @@ export function InvitationsPage() {
       </div>
 
       {successMsg ? <SuccessBanner message={successMsg} /> : null}
+      {actionError ? <ErrorBanner message={actionError} /> : null}
       {isLoading ? <LoadingSkeleton rows={4} /> : null}
       {isError ? (
         <ErrorBanner

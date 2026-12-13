@@ -45,7 +45,7 @@ export async function refreshHandler(req: Request, res: Response, next: NextFunc
 export async function logoutHandler(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const rawRefresh = req.cookies?.[REFRESH_COOKIE_NAME] as string | undefined;
-    await authService.logout(rawRefresh, req.auth?.id);
+    await authService.logout(rawRefresh);
     clearRefreshCookie(res);
     res.json({ data: { loggedOut: true } });
   } catch (err) {

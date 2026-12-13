@@ -5,6 +5,7 @@ import type {
   UpdateCourtInput,
 } from './courts.schemas.js';
 import * as courtsService from './courts.service.js';
+import * as invitationsService from './invitations.service.js';
 
 export async function dashboardHandler(_req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
@@ -80,7 +81,7 @@ export async function createInvitationHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const result = await courtsService.createCourtAdminInvitation(
+    const result = await invitationsService.createCourtAdminInvitation(
       req.body as CreateInvitationInput,
       req.auth!.id,
       req.correlationId,
@@ -98,7 +99,7 @@ export async function listInvitationsHandler(
 ): Promise<void> {
   try {
     const query = req.query as unknown as { page: number; pageSize: number; courtId?: string };
-    const { items, meta } = await courtsService.listCourtInvitations(query);
+    const { items, meta } = await invitationsService.listCourtInvitations(query);
     res.json({ data: items, meta });
   } catch (err) {
     next(err);
@@ -111,7 +112,7 @@ export async function revokeInvitationHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const invitation = await courtsService.revokeCourtInvitation(
+    const invitation = await invitationsService.revokeCourtInvitation(
       String(req.params.id),
       req.auth!.id,
       req.correlationId,
