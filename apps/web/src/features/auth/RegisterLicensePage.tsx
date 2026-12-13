@@ -52,6 +52,8 @@ export function RegisterLicensePage() {
       });
       if (user.role === 'COURT_STAFF') {
         navigate('/court-staff/dashboard', { replace: true });
+      } else if (user.role === 'JUDGE') {
+        navigate('/judge/dashboard', { replace: true });
       } else {
         navigate('/portal-pending', { replace: true });
       }
