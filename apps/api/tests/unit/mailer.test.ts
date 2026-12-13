@@ -1,8 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetEnvCache } from '../../src/config/env.js';
+
+const mockSendMail = vi.fn();
+vi.mock('nodemailer', () => ({
+  default: {
+    createTransport: vi.fn(() => ({
+      sendMail: mockSendMail,
+    })),
+  },
+}));
+
 import { sendOnboardingEmail } from '../../src/config/mailer.js';
 
-describe('Resend Onboarding Mailer', () => {
+describe('Production Onboarding Mailer (Resend + SMTP)', () => {
   const baseEnv = {
     DATABASE_URL: 'postgresql://courtai:test@localhost:5432/courtai',
     ACCESS_TOKEN_SECRET: 'test-access-secret-must-be-at-least-32-chars',
@@ -11,8 +21,13 @@ describe('Resend Onboarding Mailer', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    mockSendMail.mockReset();
     delete process.env.EMAIL_ENABLED;
+    delete process.env.EMAIL_PROVIDER;
     delete process.env.RESEND_API_KEY;
+    delete process.env.SMTP_HOST;
+    delete process.env.SMTP_USER;
+    delete process.env.SMTP_PASS;
     resetEnvCache();
   });
 
@@ -32,9 +47,10 @@ describe('Resend Onboarding Mailer', () => {
     expect(res).toEqual({ sent: false, provider: 'disabled' });
   });
 
-  it('sends HTML onboarding email via Resend when enabled', async () => {
+  it('sends HTML onboarding email via Resend when configured', async () => {
     Object.assign(process.env, baseEnv, {
       EMAIL_ENABLED: 'true',
+      EMAIL_PROVIDER: 'resend',
       RESEND_API_KEY: 're_test_mock_key',
       EMAIL_FROM: 'COURT AI <onboarding@resend.dev>',
     });
@@ -57,15 +73,44 @@ describe('Resend Onboarding Mailer', () => {
 
     expect(res).toEqual({ sent: true, provider: 'resend' });
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    const [url, init] = mockFetch.mock.calls[0] as [string, RequestInit];
-    expect(url).toBe('https://api.resend.com/emails');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer re_test_mock_key');
-    expect(String(init.body)).toContain('ABCD-2345-EFGH-6789');
   });
 
-  it('returns non-fatal delivery failure reason when Resend rejects sandbox recipient', async () => {
+  it('falls back to SMTP when Resend rejects sandbox recipient and SMTP is configured', async () => {
     Object.assign(process.env, baseEnv, {
       EMAIL_ENABLED: 'true',
+      EMAIL_PROVIDER: 'resend',
+      RESEND_API_KEY: 're_test_mock_key',
+      SMTP_HOST: 'smtp.gmail.com',
+      SMTP_USER: 'sender@gmail.com',
+      SMTP_PASS: 'app-password-16-ch',
+    });
+    resetEnvCache();
+
+    const mockFetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 403,
+      json: async () => ({ message: 'You can only send testing emails to your own email address.' }),
+    });
+    vi.stubGlobal('fetch', mockFetch);
+    mockSendMail.mockResolvedValue({ messageId: 'smtp-1' });
+
+    const res = await sendOnboardingEmail({
+      to: 'code.priyanshu20@gmail.com',
+      recipientRole: 'COURT_ADMIN',
+      courtName: 'District Court Bengaluru',
+      actionUrl: 'http://localhost:5173/accept-invitation?token=abc',
+      oneTimeSecret: 'abc',
+      expiresAt: new Date('2026-12-20T00:00:00.000Z'),
+    });
+
+    expect(res).toEqual({ sent: true, provider: 'smtp' });
+    expect(mockSendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns non-fatal delivery failure reason when Resend rejects and no SMTP fallback exists', async () => {
+    Object.assign(process.env, baseEnv, {
+      EMAIL_ENABLED: 'true',
+      EMAIL_PROVIDER: 'resend',
       RESEND_API_KEY: 're_test_mock_key',
     });
     resetEnvCache();

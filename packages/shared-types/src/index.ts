@@ -110,7 +110,7 @@ export interface CreateInvitationRequestDTO {
 
 export interface EmailDeliveryStatusDTO {
   sent: boolean;
-  provider: 'disabled' | 'resend';
+  provider: 'disabled' | 'resend' | 'smtp';
   reason?: string;
 }
 

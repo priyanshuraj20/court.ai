@@ -16,9 +16,17 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  EMAIL_PROVIDER: z.enum(['resend']).default('resend'),
+  EMAIL_PROVIDER: z.enum(['resend', 'smtp']).default('resend'),
   RESEND_API_KEY: z.string().optional().default(''),
   EMAIL_FROM: z.string().min(1).default('COURT AI <onboarding@resend.dev>'),
+  SMTP_HOST: z.string().optional().default(''),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
   SUPER_ADMIN_NAME: z.string().min(2).default('Platform Super Admin'),
   SUPER_ADMIN_EMAIL: z.string().email().default('superadmin@courtai.local'),
   SUPER_ADMIN_PASSWORD: z.string().min(8).default('ChangeMe@12345'),

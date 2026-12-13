@@ -1,5 +1,6 @@
 import type { EmailDeliveryStatusDTO } from '@court-ai/shared-types';
-import { getEnv } from './env.js';
+import nodemailer from 'nodemailer';
+import { getEnv, type AppEnv } from './env.js';
 import { logger } from './logger.js';
 
 export interface SendOnboardingEmailParams {
@@ -11,6 +12,8 @@ export interface SendOnboardingEmailParams {
   expiresAt: Date;
   correlationId?: string;
 }
+
+type MailProviderName = 'resend' | 'smtp';
 
 function escapeHtml(text: string): string {
   return text
@@ -70,28 +73,26 @@ function buildOnboardingEmailHtml(params: SendOnboardingEmailParams): string {
   `.trim();
 }
 
-export async function sendOnboardingEmail(
-  params: SendOnboardingEmailParams,
-): Promise<EmailDeliveryStatusDTO> {
-  const env = getEnv();
-  if (!env.EMAIL_ENABLED) {
-    return { sent: false, provider: 'disabled' };
-  }
-
-  if (!env.RESEND_API_KEY) {
-    logger.warn(
-      { correlationId: params.correlationId, provider: env.EMAIL_PROVIDER },
-      'EMAIL_ENABLED=true but RESEND_API_KEY is missing',
-    );
-    return {
-      sent: false,
-      provider: 'resend',
-      reason: 'Email delivery is enabled, but RESEND_API_KEY is not configured.',
-    };
-  }
-
+function buildOnboardingEmailText(params: SendOnboardingEmailParams): string {
   const roleLabel = formatRoleTitle(params.recipientRole);
-  const subject = `COURT AI: ${roleLabel} onboarding for ${params.courtName}`;
+  return [
+    `COURT AI — ${roleLabel} Onboarding (${params.courtName})`,
+    `Expires: ${params.expiresAt.toUTCString()}`,
+    `Link: ${params.actionUrl}`,
+    `Credential: ${params.oneTimeSecret}`,
+  ].join('\n');
+}
+
+async function sendViaResend(
+  env: AppEnv,
+  params: SendOnboardingEmailParams,
+  subject: string,
+  html: string,
+  text: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!env.RESEND_API_KEY) {
+    return { ok: false, reason: 'RESEND_API_KEY is not configured.' };
+  }
 
   try {
     const response = await fetch('https://api.resend.com/emails', {
@@ -104,40 +105,117 @@ export async function sendOnboardingEmail(
         from: env.EMAIL_FROM,
         to: [params.to],
         subject,
-        html: buildOnboardingEmailHtml(params),
+        html,
+        text,
       }),
     });
 
     if (!response.ok) {
       const errBody = (await response.json().catch(() => null)) as { message?: string } | null;
-      const reason =
-        errBody?.message ?? `Resend returned HTTP ${response.status}. Verify sender/recipient settings.`;
-      logger.warn(
-        {
-          status: response.status,
-          recipientRole: params.recipientRole,
-          reason,
-          correlationId: params.correlationId,
-        },
-        'Resend email delivery rejected',
-      );
-      return { sent: false, provider: 'resend', reason };
+      return {
+        ok: false,
+        reason:
+          errBody?.message ?? `Resend returned HTTP ${response.status}. Verify sender/recipient settings.`,
+      };
     }
 
-    logger.info(
-      { recipientRole: params.recipientRole, correlationId: params.correlationId },
-      'Onboarding email sent via Resend',
-    );
-    return { sent: true, provider: 'resend' };
+    return { ok: true };
+  } catch {
+    return { ok: false, reason: 'Unable to reach Resend API.' };
+  }
+}
+
+async function sendViaSmtp(
+  env: AppEnv,
+  params: SendOnboardingEmailParams,
+  subject: string,
+  html: string,
+  text: string,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS) {
+    return { ok: false, reason: 'SMTP credentials (SMTP_HOST, SMTP_USER, SMTP_PASS) are not configured.' };
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      auth: {
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+      },
+    });
+
+    const fromAddress = env.EMAIL_FROM.includes('onboarding@resend.dev')
+      ? `COURT AI <${env.SMTP_USER}>`
+      : env.EMAIL_FROM;
+
+    await transporter.sendMail({
+      from: fromAddress,
+      to: params.to,
+      subject,
+      text,
+      html,
+    });
+
+    return { ok: true };
   } catch (err) {
     logger.warn(
       { err, recipientRole: params.recipientRole, correlationId: params.correlationId },
-      'Failed to reach Resend email API',
+      'SMTP email delivery failed',
     );
-    return {
-      sent: false,
-      provider: 'resend',
-      reason: 'Unable to reach Resend API. Use the copied link below instead.',
-    };
+    return { ok: false, reason: 'SMTP delivery failed. Check SMTP host/app-password settings.' };
   }
+}
+
+export async function sendOnboardingEmail(
+  params: SendOnboardingEmailParams,
+): Promise<EmailDeliveryStatusDTO> {
+  const env = getEnv();
+  if (!env.EMAIL_ENABLED) {
+    return { sent: false, provider: 'disabled' };
+  }
+
+  const roleLabel = formatRoleTitle(params.recipientRole);
+  const subject = `COURT AI: ${roleLabel} onboarding for ${params.courtName}`;
+  const html = buildOnboardingEmailHtml(params);
+  const text = buildOnboardingEmailText(params);
+
+  const primary: MailProviderName = env.EMAIL_PROVIDER;
+  const fallback: MailProviderName = primary === 'resend' ? 'smtp' : 'resend';
+
+  const isConfigured = (p: MailProviderName): boolean =>
+    p === 'resend'
+      ? Boolean(env.RESEND_API_KEY)
+      : Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
+
+  const attemptOrder: MailProviderName[] = [primary];
+  if (isConfigured(fallback)) {
+    attemptOrder.push(fallback);
+  }
+
+  let lastReason = 'No email provider configured.';
+  for (const provider of attemptOrder) {
+    const result =
+      provider === 'resend'
+        ? await sendViaResend(env, params, subject, html, text)
+        : await sendViaSmtp(env, params, subject, html, text);
+
+    if (result.ok) {
+      logger.info(
+        { provider, recipientRole: params.recipientRole, correlationId: params.correlationId },
+        'Onboarding email sent',
+      );
+      return { sent: true, provider };
+    }
+
+    lastReason = result.reason;
+    logger.warn(
+      { provider, reason: result.reason, recipientRole: params.recipientRole, correlationId: params.correlationId },
+      'Email provider attempt failed',
+    );
+  }
+
+  return { sent: false, provider: primary, reason: lastReason };
 }

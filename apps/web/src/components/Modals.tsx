@@ -124,8 +124,9 @@ export function OneTimeSecretModal({
       <div className="space-y-4">
         {emailDelivery?.sent ? (
           <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-            Onboarding email sent{recipientEmail ? ` to ${recipientEmail}` : ''} via Resend. You
-            can also copy the link or credential below if needed.
+            Onboarding email sent{recipientEmail ? ` to ${recipientEmail}` : ''} via{' '}
+            {emailDelivery.provider === 'smtp' ? 'SMTP' : 'Resend'}. You can also copy the link or
+            credential below if needed.
           </div>
         ) : null}
 
