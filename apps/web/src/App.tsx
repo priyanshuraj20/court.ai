@@ -5,8 +5,16 @@ import { LoadingSkeleton } from './components/FeedbackStates';
 import { AcceptInvitationPage } from './features/auth/AcceptInvitationPage';
 import { ForbiddenPage, PortalPendingPage } from './features/auth/ForbiddenPage';
 import { LoginPage } from './features/auth/LoginPage';
+import { RegisterCitizenPage } from './features/auth/RegisterCitizenPage';
 import { RegisterLawyerPage } from './features/auth/RegisterLawyerPage';
 import { RegisterLicensePage } from './features/auth/RegisterLicensePage';
+import { CitizenAssistantPage } from './features/citizen/CitizenAssistantPage';
+import { CitizenDashboardPage } from './features/citizen/CitizenDashboardPage';
+import { CitizenDocumentsPage } from './features/citizen/CitizenDocumentsPage';
+import { CitizenLayout } from './features/citizen/CitizenLayout';
+import { CitizenNotificationsPage } from './features/citizen/CitizenNotificationsPage';
+import { PublicCaseDetailPage } from './features/public/PublicCaseDetailPage';
+import { PublicCaseSearchPage } from './features/public/PublicCaseSearchPage';
 import { CourtAdminDashboardPage } from './features/court-admin/CourtAdminDashboardPage';
 import { CourtAdminLayout } from './features/court-admin/CourtAdminLayout';
 import { CourtAuditLogsPage } from './features/court-admin/CourtAuditLogsPage';
@@ -71,10 +79,13 @@ export function App() {
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/cases" element={<PublicCaseSearchPage />} />
+            <Route path="/cases/:id" element={<PublicCaseDetailPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/accept-invitation" element={<AcceptInvitationPage />} />
             <Route path="/register/license" element={<RegisterLicensePage />} />
             <Route path="/register/lawyer" element={<RegisterLawyerPage />} />
+            <Route path="/register/citizen" element={<RegisterCitizenPage />} />
             <Route path="/forbidden" element={<ForbiddenPage />} />
             <Route path="/portal-pending" element={<PortalPendingPage />} />
 
@@ -149,6 +160,20 @@ export function App() {
               <Route path="cases" element={<LawyerCasesPage />} />
               <Route path="cases/:id" element={<LawyerCaseDetailPage />} />
               <Route path="documents" element={<LawyerDocumentsPage />} />
+            </Route>
+
+            <Route
+              path="/citizen"
+              element={
+                <RoleGuard allowed={['CITIZEN']}>
+                  <CitizenLayout />
+                </RoleGuard>
+              }
+            >
+              <Route path="dashboard" element={<CitizenDashboardPage />} />
+              <Route path="documents" element={<CitizenDocumentsPage />} />
+              <Route path="assistant" element={<CitizenAssistantPage />} />
+              <Route path="notifications" element={<CitizenNotificationsPage />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

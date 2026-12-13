@@ -367,3 +367,86 @@ export async function extractDocumentInAiService(params: {
   }
   return parseAiResponse<AiDocumentExtractResult>(res);
 }
+
+export interface AiCitizenExplainOrderResult {
+  document_id: string;
+  document_title: string;
+  language: 'en' | 'hi';
+  plain_summary: string;
+  next_steps: string[];
+  important_dates: string[];
+  citations: AiRagQaResult['citations'];
+  disclaimer: string;
+  model: string;
+}
+
+export interface AiCitizenAssistantResult {
+  intent: string;
+  answer: string;
+  citations: AiRagQaResult['citations'];
+  model: string;
+}
+
+export async function explainOrderInAiService(params: {
+  documentId: string;
+  documentTitle: string;
+  language: 'en' | 'hi';
+  correlationId?: string;
+}): Promise<AiCitizenExplainOrderResult> {
+  const env = getEnv();
+  let res: Response;
+  try {
+    res = await fetch(`${env.AI_SERVICE_URL}/internal/citizen/explain-order`, {
+      method: 'POST',
+      headers: {
+        ...getAiHeaders(params.correlationId),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        document_id: params.documentId,
+        document_title: params.documentTitle,
+        language: params.language,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (err) {
+    throw new ServiceUnavailableError(
+      err instanceof Error ? `AI service unreachable: ${err.message}` : 'AI service unreachable',
+    );
+  }
+  return parseAiResponse<AiCitizenExplainOrderResult>(res);
+}
+
+export async function citizenAssistantInAiService(params: {
+  message: string;
+  language: 'en' | 'hi';
+  publicCaseContext?: string;
+  documentId?: string;
+  documentTitle?: string;
+  correlationId?: string;
+}): Promise<AiCitizenAssistantResult> {
+  const env = getEnv();
+  let res: Response;
+  try {
+    res = await fetch(`${env.AI_SERVICE_URL}/internal/citizen/assistant`, {
+      method: 'POST',
+      headers: {
+        ...getAiHeaders(params.correlationId),
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        message: params.message,
+        language: params.language,
+        public_case_context: params.publicCaseContext ?? null,
+        document_id: params.documentId ?? null,
+        document_title: params.documentTitle ?? null,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    });
+  } catch (err) {
+    throw new ServiceUnavailableError(
+      err instanceof Error ? `AI service unreachable: ${err.message}` : 'AI service unreachable',
+    );
+  }
+  return parseAiResponse<AiCitizenAssistantResult>(res);
+}

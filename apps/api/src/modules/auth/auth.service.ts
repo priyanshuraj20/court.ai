@@ -16,6 +16,7 @@ import { recordAudit } from '../audit/audit.service.js';
 import type {
   AcceptInvitationInput,
   LoginInput,
+  RegisterCitizenInput,
   RegisterLawyerInput,
   RegisterWithLicenseInput,
 } from './auth.schemas.js';
@@ -413,6 +414,55 @@ export async function registerLawyer(
         targetId: profile.id,
         correlationId,
         metadata: { email: normalizedEmail, enrolmentNumber },
+      },
+      tx,
+    );
+
+    return user.id;
+  });
+
+  const authUser = await resolveAuthUser(createdUserId);
+  if (!authUser) {
+    throw new ForbiddenError('Created user could not be resolved');
+  }
+  return issueSession(authUser);
+}
+
+export async function registerCitizen(
+  input: RegisterCitizenInput,
+  correlationId?: string,
+): Promise<AuthSessionWithRefresh> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const passwordHash = await hashPassword(input.password);
+
+  const createdUserId = await prisma.$transaction(async (tx) => {
+    const existingEmail = await tx.user.findFirst({
+      where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+      select: { id: true },
+    });
+    if (existingEmail) {
+      throw new ConflictError('An account with this email already exists');
+    }
+
+    const user = await tx.user.create({
+      data: {
+        name: input.name.trim(),
+        email: normalizedEmail,
+        passwordHash,
+        globalRole: 'CITIZEN',
+        status: 'active',
+        preferredLanguage: input.preferredLanguage ?? 'en',
+      },
+    });
+
+    await recordAudit(
+      {
+        actorId: user.id,
+        action: 'CITIZEN_REGISTERED',
+        targetType: 'user',
+        targetId: user.id,
+        correlationId,
+        metadata: { email: normalizedEmail, preferredLanguage: user.preferredLanguage },
       },
       tx,
     );

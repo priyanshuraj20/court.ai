@@ -150,3 +150,45 @@ export async function sendOnboardingEmail(
 
   return { sent: false, provider: 'smtp', reason: result.reason };
 }
+
+export async function sendCitizenNotificationEmail(params: {
+  to: string;
+  subject: string;
+  bodyText: string;
+}): Promise<boolean> {
+  const env = getEnv();
+  if (!env.EMAIL_ENABLED || !env.SMTP_HOST || !env.SMTP_USER || !env.SMTP_PASS || !env.EMAIL_FROM) {
+    return false;
+  }
+
+  try {
+    const transporter = nodemailer.createTransport({
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_SECURE,
+      auth: {
+        user: env.SMTP_USER,
+        pass: env.SMTP_PASS,
+      },
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 15000,
+    });
+
+    await transporter.sendMail({
+      from: env.EMAIL_FROM,
+      to: params.to,
+      subject: params.subject,
+      text: params.bodyText,
+      html: `<div style="font-family:sans-serif;max-width:540px;margin:0 auto;padding:20px;border:1px solid #e5e7eb;border-radius:10px;">
+        <p style="font-size:12px;text-transform:uppercase;color:#64748b;margin:0 0 8px;">COURT AI · Public Case Update</p>
+        <h2 style="font-size:18px;margin:0 0 12px;">${escapeHtml(params.subject)}</h2>
+        <p style="font-size:14px;line-height:1.5;color:#1e293b;">${escapeHtml(params.bodyText)}</p>
+      </div>`,
+    });
+    return true;
+  } catch (err) {
+    logger.warn({ err }, 'Citizen notification email failed');
+    return false;
+  }
+}

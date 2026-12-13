@@ -134,3 +134,36 @@ class DocumentExtractResponse(BaseModel):
     key_clauses: list[str]
     citations: list[CitationOut]
     model: str
+
+
+class CitizenExplainOrderRequest(BaseModel):
+    document_id: str
+    document_title: str
+    language: Literal["en", "hi"] = "en"
+
+
+class CitizenExplainOrderResponse(BaseModel):
+    document_id: str
+    document_title: str
+    language: Literal["en", "hi"]
+    plain_summary: str
+    next_steps: list[str]
+    important_dates: list[str]
+    citations: list[CitationOut]
+    disclaimer: str
+    model: str
+
+
+class CitizenAssistantRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=2000)
+    language: Literal["en", "hi"] = "en"
+    public_case_context: str | None = None
+    document_id: str | None = None
+    document_title: str | None = None
+
+
+class CitizenAssistantResponse(BaseModel):
+    intent: str
+    answer: str
+    citations: list[CitationOut]
+    model: str

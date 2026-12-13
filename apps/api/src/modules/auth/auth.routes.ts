@@ -8,12 +8,14 @@ import {
   logoutHandler,
   meHandler,
   refreshHandler,
+  registerCitizenHandler,
   registerLawyerHandler,
   registerWithLicenseHandler,
 } from './auth.controller.js';
 import {
   acceptInvitationSchema,
   loginSchema,
+  registerCitizenSchema,
   registerLawyerSchema,
   registerWithLicenseSchema,
 } from './auth.schemas.js';
@@ -41,4 +43,10 @@ authRouter.post(
   authRateLimiter,
   validate(registerLawyerSchema),
   registerLawyerHandler,
+);
+authRouter.post(
+  '/register/citizen',
+  authRateLimiter,
+  validate(registerCitizenSchema),
+  registerCitizenHandler,
 );

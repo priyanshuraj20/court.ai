@@ -43,6 +43,8 @@ export function LoginPage() {
         navigate('/judge/dashboard', { replace: true });
       } else if (user.role === 'LAWYER') {
         navigate('/lawyer/dashboard', { replace: true });
+      } else if (user.role === 'CITIZEN') {
+        navigate('/citizen/dashboard', { replace: true });
       } else {
         navigate('/portal-pending', { replace: true });
       }
@@ -84,6 +86,12 @@ export function LoginPage() {
             Advocate / Counsel?{' '}
             <Link to="/register/lawyer" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
               Register as Lawyer
+            </Link>
+          </p>
+          <p>
+            Citizen / Litigant?{' '}
+            <Link to="/register/citizen" className="font-medium text-[#D4574A] hover:text-[#E36B5D] hover:underline">
+              Create free Citizen account
             </Link>
           </p>
         </div>

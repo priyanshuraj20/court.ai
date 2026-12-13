@@ -3,6 +3,7 @@ import { getEnv } from '../../config/env.js';
 import type {
   AcceptInvitationInput,
   LoginInput,
+  RegisterCitizenInput,
   RegisterLawyerInput,
   RegisterWithLicenseInput,
 } from './auth.schemas.js';
@@ -110,6 +111,23 @@ export async function registerWithLicenseHandler(
   try {
     const result = await authService.registerWithLicense(
       req.body as RegisterWithLicenseInput,
+      req.correlationId,
+    );
+    setRefreshCookie(res, result.refreshToken);
+    res.status(201).json({ data: result.session });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function registerCitizenHandler(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const result = await authService.registerCitizen(
+      req.body as RegisterCitizenInput,
       req.correlationId,
     );
     setRefreshCookie(res, result.refreshToken);

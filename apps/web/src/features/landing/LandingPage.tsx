@@ -156,6 +156,9 @@ export function LandingPage() {
             <a href="#safety" className="hover:text-[var(--text)] transition-colors">
               Safety
             </a>
+            <Link to="/cases" className="hover:text-[var(--text)] transition-colors">
+              Public Cases
+            </Link>
           </nav>
 
           <div className="hidden md:flex items-center">

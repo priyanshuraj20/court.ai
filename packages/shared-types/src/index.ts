@@ -628,3 +628,123 @@ export interface DocumentExtractResponseDTO {
   model: string;
   isAiGenerated: true;
 }
+
+// ============================================================================
+// Prompt 5B: Public Case Search & Citizen Workspace DTOs
+// ============================================================================
+
+export interface CitizenRegisterRequestDTO {
+  name: string;
+  email: string;
+  password: string;
+  preferredLanguage?: LanguageCode;
+}
+
+export interface PublicCaseDTO {
+  id: string;
+  courtId: string;
+  courtName: string;
+  courtCode: string;
+  caseNumber: string;
+  year: number;
+  caseType: CaseType;
+  title: string;
+  status: CaseStatus;
+  filingDate: string;
+  publicPartiesSummary: string | null;
+  nextHearingAt: string | null;
+  updatedAt: string;
+}
+
+export interface PublicCaseHearingDTO {
+  id: string;
+  scheduledAt: string;
+  courtroom: string;
+  purpose: string;
+  status: HearingStatus;
+}
+
+export interface PublicCaseTimelineEventDTO {
+  id: string;
+  eventType: string;
+  eventTime: string;
+  summary: string;
+}
+
+export interface PublicCaseDetailDTO extends PublicCaseDTO {
+  hearings: PublicCaseHearingDTO[];
+  timeline: PublicCaseTimelineEventDTO[];
+}
+
+export interface NotificationPreferencesDTO {
+  inApp: boolean;
+  email: boolean;
+}
+
+export interface TrackedCaseDTO {
+  id: string;
+  caseId: string;
+  notificationPreferences: NotificationPreferencesDTO;
+  createdAt: string;
+  caseRecord: PublicCaseDTO;
+}
+
+export interface NotificationDTO {
+  id: string;
+  caseId: string | null;
+  eventId: string | null;
+  channel: 'in_app' | 'email';
+  title: string;
+  bodySafe: string;
+  deliveryStatus: 'pending' | 'sent' | 'failed';
+  readAt: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+export interface CitizenOrderExplainRequestDTO {
+  documentId: string;
+  language?: LanguageCode;
+}
+
+export interface CitizenOrderExplainResponseDTO {
+  documentId: string;
+  documentTitle: string;
+  language: LanguageCode;
+  plainSummary: string;
+  nextSteps: string[];
+  importantDates: string[];
+  citations: CitationDTO[];
+  disclaimer: string;
+  model: string;
+  isAiGenerated: true;
+}
+
+export interface CitizenAssistantRequestDTO {
+  conversationId?: string;
+  caseId?: string;
+  documentId?: string;
+  message: string;
+  language?: LanguageCode;
+}
+
+export interface CitizenMessageDTO {
+  id: string;
+  conversationId: string;
+  sender: 'user' | 'assistant';
+  intent: string | null;
+  content: string;
+  citations: CitationDTO[];
+  language: LanguageCode;
+  createdAt: string;
+}
+
+export interface CitizenConversationDTO {
+  id: string;
+  caseId: string | null;
+  documentId: string | null;
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: CitizenMessageDTO[];
+}

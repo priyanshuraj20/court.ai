@@ -16,6 +16,9 @@ import { caseDocumentsRouter, documentsRouter } from './modules/documents/docume
 import { hearingsRouter } from './modules/hearings/hearings.routes.js';
 import { judgeRouter } from './modules/judge/judge.routes.js';
 import { lawyerRouter } from './modules/lawyer/lawyer.routes.js';
+import { notificationsRouter } from './modules/notifications/notifications.routes.js';
+import { publicRouter } from './modules/public/public.routes.js';
+import { citizenRouter } from './modules/citizen/citizen.routes.js';
 import { NotFoundError } from './utils/errors.js';
 
 export function createApp(): express.Express {
@@ -61,6 +64,9 @@ export function createApp(): express.Express {
   app.use('/api/v1/documents', documentsRouter);
   app.use('/api/v1/judge', judgeRouter);
   app.use('/api/v1/lawyer', lawyerRouter);
+  app.use('/api/v1/public', publicRouter);
+  app.use('/api/v1/citizen', citizenRouter);
+  app.use('/api/v1/notifications', notificationsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Route not found'));

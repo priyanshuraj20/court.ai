@@ -16,6 +16,7 @@ import { randomUUID } from 'node:crypto';
 import { prisma } from '../../config/db.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
+import { dispatchPublicCaseNotifications } from '../notifications/notifications.service.js';
 import type {
   CreateCaseInput,
   GrantLawyerAccessInput,
@@ -530,7 +531,7 @@ export async function updateCaseStatus(
   input: UpdateCaseStatusInput,
   correlationId?: string,
 ): Promise<CaseDTO> {
-  return prisma.$transaction(async (tx) => {
+  const { mapped, eventId, caseVisibility, caseNumber } = await prisma.$transaction(async (tx) => {
     const existing = await tx.case.findFirst({
       where: { id: caseId, courtId },
     });
@@ -549,7 +550,7 @@ export async function updateCaseStatus(
       include: { assignedJudge: { select: { name: true } } },
     });
 
-    await tx.caseEvent.create({
+    const event = await tx.caseEvent.create({
       data: {
         caseId,
         eventType: 'CASE_STATUS_UPDATED',
@@ -576,8 +577,24 @@ export async function updateCaseStatus(
       tx,
     );
 
-    return mapCase(updated);
+    return {
+      mapped: mapCase(updated),
+      eventId: event.id,
+      caseVisibility: existing.visibility,
+      caseNumber: existing.caseNumber,
+    };
   });
+
+  if (caseVisibility === 'public') {
+    await dispatchPublicCaseNotifications({
+      caseId,
+      eventId,
+      title: `Case ${caseNumber} status updated`,
+      bodySafe: `Case ${caseNumber} status changed to "${input.status}".`,
+    }).catch(() => {});
+  }
+
+  return mapped;
 }
 
 export async function assignCaseJudge(
