@@ -18,12 +18,7 @@ import type {
   UpdateCaseStatusRequestDTO,
   UpdateHearingRequestDTO,
 } from '@court-ai/shared-types';
-import {
-  ApiClientError,
-  apiRequest,
-  getAccessToken,
-  getApiBaseUrl,
-} from '../../lib/api-client';
+import { ApiClientError, apiRequest, fetchWithAuth } from '../../lib/api-client';
 
 export async function fetchStaffDashboard(): Promise<StaffDashboardDTO> {
   const res = await apiRequest<StaffDashboardDTO>('/staff/dashboard');
@@ -143,11 +138,9 @@ export async function uploadCaseDocument(params: {
   formData.append('visibility', params.visibility);
   formData.append('file', params.file);
 
-  const token = getAccessToken();
-  const res = await fetch(`${getApiBaseUrl()}/cases/${params.caseId}/documents`, {
+  const res = await fetchWithAuth(`/cases/${params.caseId}/documents`, {
     method: 'POST',
-    credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    skipJsonContentType: true,
     body: formData,
   });
 
@@ -174,11 +167,9 @@ export async function retryDocumentIngestion(documentId: string): Promise<Docume
 }
 
 export async function downloadDocument(documentId: string, title: string): Promise<void> {
-  const token = getAccessToken();
-  const res = await fetch(`${getApiBaseUrl()}/documents/${documentId}/download`, {
+  const res = await fetchWithAuth(`/documents/${documentId}/download`, {
     method: 'GET',
-    credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    skipJsonContentType: true,
   });
   if (!res.ok) {
     const errBody = (await res.json().catch(() => null)) as ApiErrorResponse | null;

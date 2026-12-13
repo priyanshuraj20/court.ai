@@ -53,3 +53,9 @@ export async function enqueueDocumentIngestion(data: DocumentIngestionJobData): 
     jobId: `${data.documentId}-${Date.now()}`,
   });
 }
+
+export async function closeDocumentIngestionQueue(): Promise<void> {
+  if (!cachedQueue) return;
+  await cachedQueue.close();
+  cachedQueue = null;
+}

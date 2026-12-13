@@ -6,7 +6,11 @@ import { getEnv } from '../../config/env.js';
 import { logger } from '../../config/logger.js';
 import { enqueueDocumentIngestion } from '../../config/queue.js';
 import { emitDocumentStatus } from '../../config/socket.js';
-import { getPrivateDocumentStream, putPrivateDocument } from '../../config/storage.js';
+import {
+  deletePrivateDocument,
+  getPrivateDocumentStream,
+  putPrivateDocument,
+} from '../../config/storage.js';
 import { BadRequestError, NotFoundError, ServiceUnavailableError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
 import { mapDocument } from '../cases/cases.service.js';
@@ -50,54 +54,63 @@ export async function uploadCaseDocument(params: {
     correlationId: params.correlationId,
   });
 
-  const doc = await prisma.$transaction(async (tx) => {
-    const created = await tx.document.create({
-      data: {
-        caseId: params.caseId,
-        courtId: params.courtId,
-        ownerId: params.actorId,
-        title: params.input.title,
-        documentType: params.input.documentType,
-        storageProvider,
-        objectKey,
-        mimeType: 'application/pdf',
-        sizeBytes: params.file.size,
-        checksumSha256,
-        visibility: params.input.visibility,
-        status: 'queued',
-      },
-    });
-
-    await tx.caseEvent.create({
-      data: {
-        caseId: params.caseId,
-        eventType: 'DOCUMENT_UPLOADED',
-        actorId: params.actorId,
-        visibility: params.input.visibility === 'public' ? 'public' : 'internal',
-        detailsJson: {
-          documentId: created.id,
-          title: created.title,
-          documentType: created.documentType,
-          sizeBytes: created.sizeBytes,
+  let doc;
+  try {
+    doc = await prisma.$transaction(async (tx) => {
+      const created = await tx.document.create({
+        data: {
+          caseId: params.caseId,
+          courtId: params.courtId,
+          ownerId: params.actorId,
+          title: params.input.title,
+          documentType: params.input.documentType,
+          storageProvider,
+          objectKey,
+          mimeType: 'application/pdf',
+          sizeBytes: params.file.size,
+          checksumSha256,
+          visibility: params.input.visibility,
+          status: 'queued',
         },
-      },
+      });
+
+      await tx.caseEvent.create({
+        data: {
+          caseId: params.caseId,
+          eventType: 'DOCUMENT_UPLOADED',
+          actorId: params.actorId,
+          visibility: params.input.visibility === 'public' ? 'public' : 'internal',
+          detailsJson: {
+            documentId: created.id,
+            title: created.title,
+            documentType: created.documentType,
+            sizeBytes: created.sizeBytes,
+          },
+        },
+      });
+
+      await recordAudit(
+        {
+          actorId: params.actorId,
+          courtId: params.courtId,
+          action: 'DOCUMENT_UPLOADED',
+          targetType: 'document',
+          targetId: created.id,
+          correlationId: params.correlationId,
+          metadata: { caseId: params.caseId, documentType: created.documentType },
+        },
+        tx,
+      );
+
+      return created;
     });
-
-    await recordAudit(
-      {
-        actorId: params.actorId,
-        courtId: params.courtId,
-        action: 'DOCUMENT_UPLOADED',
-        targetType: 'document',
-        targetId: created.id,
-        correlationId: params.correlationId,
-        metadata: { caseId: params.caseId, documentType: created.documentType },
-      },
-      tx,
-    );
-
-    return created;
-  });
+  } catch (err) {
+    // Best-effort cleanup so failed DB persistence never leaves orphan files in S3/MinIO
+    await deletePrivateDocument(storageProvider, objectKey).catch((cleanupErr) => {
+      logger.warn({ err: cleanupErr, objectKey, storageProvider }, 'Orphan document cleanup failed');
+    });
+    throw err;
+  }
 
   try {
     await enqueueDocumentIngestion({
@@ -196,20 +209,33 @@ export async function retryDocumentIngestion(
     return updated;
   });
 
-  await enqueueDocumentIngestion({
-    documentId: queued.id,
-    courtId,
-    caseId: queued.caseId ?? '',
-    correlationId,
-  });
+  try {
+    await enqueueDocumentIngestion({
+      documentId: queued.id,
+      courtId,
+      caseId: queued.caseId ?? '',
+      correlationId,
+    });
 
-  emitDocumentStatus(courtId, {
-    documentId: queued.id,
-    caseId: queued.caseId,
-    status: 'queued',
-    attemptCount: queued.attemptCount,
-    errorMessageSafe: null,
-  });
+    emitDocumentStatus(courtId, {
+      documentId: queued.id,
+      caseId: queued.caseId,
+      status: 'queued',
+      attemptCount: queued.attemptCount,
+      errorMessageSafe: null,
+    });
+  } catch (err) {
+    logger.error({ err, documentId: queued.id, correlationId }, 'Retry queue enqueue failed');
+    const failed = await prisma.document.update({
+      where: { id: queued.id },
+      data: {
+        status: 'failed',
+        errorCategory: 'QUEUE_ENQUEUE_ERROR',
+        errorMessageSafe: 'Background processing queue unavailable. Click Retry.',
+      },
+    });
+    return mapDocument(failed);
+  }
 
   return mapDocument(queued);
 }

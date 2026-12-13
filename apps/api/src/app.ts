@@ -20,6 +20,10 @@ export function createApp(): express.Express {
   const env = getEnv();
   const app = express();
 
+  if (env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+  }
+
   app.use(helmet());
   app.use(
     cors({

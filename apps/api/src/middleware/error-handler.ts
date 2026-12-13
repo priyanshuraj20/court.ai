@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from 'express';
 import { Prisma } from '@prisma/client';
 import { MulterError } from 'multer';
+import { ZodError } from 'zod';
 import type { ApiErrorResponse } from '@court-ai/shared-types';
 import { logger } from '../config/logger.js';
 import { AppError } from '../utils/errors.js';
@@ -18,6 +19,21 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       },
     };
     res.status(err.statusCode).json(body);
+    return;
+  }
+
+  if (err instanceof ZodError) {
+    res.status(422).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Validation failed',
+        details: err.issues.map((issue) => ({
+          field: issue.path.join('.') || 'body',
+          message: issue.message,
+        })),
+        correlationId,
+      },
+    } satisfies ApiErrorResponse);
     return;
   }
 

@@ -1,5 +1,6 @@
 import {
   CreateBucketCommand,
+  DeleteObjectCommand,
   GetObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
@@ -18,6 +19,7 @@ export interface StorageProvider {
   putObject(params: { key: string; body: Buffer; contentType: string }): Promise<void>;
   headObject(key: string): Promise<{ contentLength?: number }>;
   getObjectStream(key: string): Promise<Readable>;
+  deleteObject(key: string): Promise<void>;
 }
 
 class S3StorageAdapter implements StorageProvider {
@@ -100,6 +102,15 @@ class S3StorageAdapter implements StorageProvider {
       throw new Error('Object stream body is empty');
     }
     return res.Body as Readable;
+  }
+
+  async deleteObject(key: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucket,
+        Key: key,
+      }),
+    );
   }
 }
 
@@ -219,4 +230,10 @@ export async function getPrivateDocumentStream(
     throw new ServiceUnavailableError(`Storage provider "${storageProvider}" is not configured`);
   }
   return adapter.getObjectStream(key);
+}
+
+export async function deletePrivateDocument(storageProvider: string, key: string): Promise<void> {
+  const adapter = getAdapters()[storageProvider as StorageProviderName];
+  if (!adapter) return;
+  await adapter.deleteObject(key);
 }

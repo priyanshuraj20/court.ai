@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, CalendarPlus, Download, RefreshCw, Upload } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type {
   CaseStatus,
@@ -62,6 +62,7 @@ export function CaseDetailPage() {
   const [docType, setDocType] = useState<DocumentType>('pleading');
   const [docVisibility, setDocVisibility] = useState<DocumentVisibility>('private');
   const [docFile, setDocFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['staff', 'case', id],
@@ -101,6 +102,7 @@ export function CaseDetailPage() {
     mutationFn: (judgeId: string | null) => assignCaseJudge(id, judgeId),
     onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: ['staff'] });
+      setSelectedJudgeId('');
       setActionError(null);
       setBanner(
         updated.assignedJudgeName
@@ -126,6 +128,9 @@ export function CaseDetailPage() {
       void queryClient.invalidateQueries({ queryKey: ['staff'] });
       setDocTitle('');
       setDocFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
       setActionError(null);
       setBanner(`Uploaded "${doc.title}" (${doc.status}).`);
     },
@@ -407,7 +412,9 @@ export function CaseDetailPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="heading-editorial text-lg text-[#111111]">Case Documents (Private MinIO)</h2>
+        <h2 className="heading-editorial text-lg text-[#111111]">
+          Case Documents (Private Storage)
+        </h2>
         <form
           onSubmit={handleUploadSubmit}
           className="rounded-xl border border-black/10 bg-white p-5 grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
@@ -449,6 +456,7 @@ export function CaseDetailPage() {
               PDF File (max 25 MB)
             </label>
             <input
+              ref={fileInputRef}
               id="doc-file"
               type="file"
               accept="application/pdf,.pdf"

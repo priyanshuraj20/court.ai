@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { CreateLicenseResponseDTO, LicenseRole } from '@court-ai/shared-types';
 import { ErrorBanner } from '../../components/FeedbackStates';
 import { FormField, SelectInput, TextInput } from '../../components/FormField';
@@ -28,6 +28,13 @@ export function IssueLicenseModal({
   const [expiresInHours, setExpiresInHours] = useState('72');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setRole(defaultRole);
+    setFieldErrors({});
+    setFormError(null);
+  }, [open, defaultRole]);
 
   const mutation = useMutation({
     mutationFn: createLicense,

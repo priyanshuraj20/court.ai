@@ -11,7 +11,11 @@ import {
   retryDocumentHandler,
   uploadCaseDocumentHandler,
 } from './documents.controller.js';
-import { caseDocumentsParamsSchema, documentIdParamsSchema } from './documents.schemas.js';
+import {
+  caseDocumentsParamsSchema,
+  documentIdParamsSchema,
+  uploadDocumentBodySchema,
+} from './documents.schemas.js';
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -32,6 +36,7 @@ caseDocumentsRouter.post(
   '/',
   validate(caseDocumentsParamsSchema, 'params'),
   upload.single('file'),
+  validate(uploadDocumentBodySchema),
   uploadCaseDocumentHandler,
 );
 

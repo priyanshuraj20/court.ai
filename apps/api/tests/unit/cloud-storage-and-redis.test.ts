@@ -18,12 +18,14 @@ describe('Cloud Storage Abstraction & Upstash Redis Parsing', () => {
         putObject: awsPut,
         headObject: vi.fn().mockResolvedValue({ contentLength: 10 }),
         getObjectStream: vi.fn().mockResolvedValue(Readable.from('pdf')),
+        deleteObject: vi.fn().mockResolvedValue(undefined),
       },
       minio: {
         name: 'minio',
         putObject: minioPut,
         headObject: vi.fn().mockResolvedValue({ contentLength: 10 }),
         getObjectStream: vi.fn().mockResolvedValue(Readable.from('pdf')),
+        deleteObject: vi.fn().mockResolvedValue(undefined),
       },
     };
 
@@ -50,12 +52,14 @@ describe('Cloud Storage Abstraction & Upstash Redis Parsing', () => {
         putObject: awsPut,
         headObject: vi.fn(),
         getObjectStream: vi.fn(),
+        deleteObject: vi.fn(),
       },
       minio: {
         name: 'minio',
         putObject: minioPut,
         headObject: vi.fn(),
         getObjectStream: vi.fn(),
+        deleteObject: vi.fn(),
       },
     };
 
@@ -79,6 +83,7 @@ describe('Cloud Storage Abstraction & Upstash Redis Parsing', () => {
         putObject: vi.fn().mockRejectedValue(new Error('S3 down')),
         headObject: vi.fn(),
         getObjectStream: vi.fn(),
+        deleteObject: vi.fn(),
       },
     };
 

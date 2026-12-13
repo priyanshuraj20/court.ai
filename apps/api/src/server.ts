@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { prisma } from './config/db.js';
 import { getEnv } from './config/env.js';
 import { logger } from './config/logger.js';
+import { closeDocumentIngestionQueue } from './config/queue.js';
 import { closeSocketServer, initSocketServer } from './config/socket.js';
 import { startDocumentIngestionWorker } from './worker.js';
 
@@ -22,6 +23,7 @@ async function start(): Promise<void> {
     if (worker) {
       await worker.close();
     }
+    await closeDocumentIngestionQueue();
     await closeSocketServer();
     server.close(async () => {
       await prisma.$disconnect();

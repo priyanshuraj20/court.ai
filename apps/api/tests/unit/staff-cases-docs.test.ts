@@ -144,4 +144,41 @@ describe('Court Staff Unit Tests (State Machine, PDF Validation & RBAC)', () => 
       .send({ courtId: 'court-2' });
     expect(bodyAttempt.status).toBe(403);
   });
+
+  it('returns 422 VALIDATION_ERROR (not 500) on invalid multipart document metadata', async () => {
+    mockFindUniqueUser.mockResolvedValue({
+      id: 'user-staff',
+      name: 'Staff',
+      email: 'staff@court.local',
+      globalRole: 'NONE',
+      status: 'active',
+      preferredLanguage: 'en',
+      userCourtRoles: [
+        {
+          role: 'COURT_STAFF',
+          courtId: 'court-1',
+          status: 'active',
+          court: { name: 'Alpha Court', status: 'active' },
+        },
+      ],
+    });
+    const staffToken = signAccessToken({
+      sub: 'user-staff',
+      role: 'COURT_STAFF',
+      courtId: 'court-1',
+    });
+
+    const res = await request(app)
+      .post('/api/v1/cases/11111111-1111-4111-8111-111111111111/documents')
+      .set('Authorization', `Bearer ${staffToken}`)
+      .field('title', 'X')
+      .field('documentType', 'invalid_type')
+      .attach('file', Buffer.from('%PDF-1.4\n'), {
+        filename: 'doc.pdf',
+        contentType: 'application/pdf',
+      });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

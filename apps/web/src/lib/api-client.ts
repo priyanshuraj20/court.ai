@@ -83,18 +83,18 @@ export async function tryRestoreSession(): Promise<AuthSessionDTO | null> {
   return performRefresh();
 }
 
-export async function apiRequest<T>(
+export async function fetchWithAuth(
   path: string,
-  options: RequestInit & { skipAuthRefresh?: boolean } = {},
-): Promise<ApiSuccessResponse<T>> {
-  const { skipAuthRefresh = false, headers, ...rest } = options;
+  options: RequestInit & { skipAuthRefresh?: boolean; skipJsonContentType?: boolean } = {},
+): Promise<Response> {
+  const { skipAuthRefresh = false, skipJsonContentType = false, headers, ...rest } = options;
 
   const makeFetch = () =>
     fetch(`${API_BASE_URL}${path}`, {
       ...rest,
       credentials: 'include',
       headers: {
-        'Content-Type': 'application/json',
+        ...(!skipJsonContentType ? { 'Content-Type': 'application/json' } : {}),
         ...(inMemoryAccessToken ? { Authorization: `Bearer ${inMemoryAccessToken}` } : {}),
         ...(headers ?? {}),
       },
@@ -110,6 +110,15 @@ export async function apiRequest<T>(
       onSessionLostCallback();
     }
   }
+
+  return response;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit & { skipAuthRefresh?: boolean } = {},
+): Promise<ApiSuccessResponse<T>> {
+  const response = await fetchWithAuth(path, options);
 
   if (!response.ok) {
     let errBody: ApiErrorResponse | null = null;

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import type { CaseVisibility, HearingDTO } from '@court-ai/shared-types';
 import { ErrorBanner } from '../../components/FeedbackStates';
 import { FormField, SelectInput, TextInput } from '../../components/FormField';
@@ -42,6 +42,17 @@ export function ScheduleHearingModal({
     rescheduleFrom?.visibility ?? 'restricted',
   );
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setCaseId(fixedCaseId ?? rescheduleFrom?.caseId ?? '');
+    setJudgeId(rescheduleFrom?.judgeId ?? '');
+    setScheduledLocal(toLocalDateTimeInput(rescheduleFrom?.scheduledAt));
+    setCourtroom(rescheduleFrom?.courtroom ?? 'Courtroom 1');
+    setPurpose(rescheduleFrom?.purpose ?? '');
+    setVisibility(rescheduleFrom?.visibility ?? 'restricted');
+    setFormError(null);
+  }, [open, fixedCaseId, rescheduleFrom]);
 
   const judgesQuery = useQuery({
     queryKey: ['staff', 'judges'],

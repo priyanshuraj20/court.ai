@@ -292,6 +292,21 @@ describe.skipIf(!hasLiveDb)('Court Staff PostgreSQL, MinIO & BullMQ Integration'
     expect(uploadRes.body.data.status).toBe('queued');
     uploadedDocId = uploadRes.body.data.id;
 
+    const storedRow = await prisma.document.findUnique({ where: { id: uploadedDocId } });
+    expect(storedRow?.storageProvider).toBe('minio');
+
+    // Run BullMQ worker briefly to verify queued -> ready transition against MinIO + Redis
+    const { startDocumentIngestionWorker } = await import('../../src/worker.js');
+    const worker = startDocumentIngestionWorker();
+    for (let i = 0; i < 30; i += 1) {
+      const check = await prisma.document.findUnique({ where: { id: uploadedDocId } });
+      if (check?.status === 'ready') break;
+      await new Promise((r) => setTimeout(r, 150));
+    }
+    await worker.close();
+    const readyRow = await prisma.document.findUnique({ where: { id: uploadedDocId } });
+    expect(readyRow?.status).toBe('ready');
+
     // Authorized Court A Staff download succeeds
     const dlOk = await request(app)
       .get(`/api/v1/documents/${uploadedDocId}/download`)
