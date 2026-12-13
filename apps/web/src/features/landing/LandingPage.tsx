@@ -9,6 +9,7 @@ import {
   PaperFilesIllustration,
   SafeImage,
 } from './FrictionIllustrations';
+import { ProblemStoriesSection } from './ProblemStoriesSection';
 import { WorkflowScreenPreview } from './WorkflowScreenPreview';
 
 const IsometricCourtroom = lazy(() =>
@@ -61,9 +62,9 @@ const WORKFLOW_STEPS = [
   {
     title: 'Organise and index documents.',
     description:
-      'Uploaded PDFs are stored privately, processed page by page with OCR when needed, and indexed with exact page numbers preserved.',
+      'Uploaded PDFs are stored privately, extracted page by page with optional OCR support, and indexed with exact page numbers preserved.',
     screenSrc: '/screens/document-ingestion.png',
-    screenAlt: 'COURT AI document upload and OCR status view',
+    screenAlt: 'COURT AI document upload and indexing status view',
   },
   {
     title: 'Schedule hearings.',
@@ -82,7 +83,7 @@ const WORKFLOW_STEPS = [
   {
     title: 'Share permitted case updates.',
     description:
-      'Public-safe case status, hearing dates and tracked-case notifications reach Citizens alongside English and Hindi order explanations.',
+      'Public-safe case status and hearing dates appear in Citizen search, alongside tracked-case updates and English or Hindi order explanations.',
     screenSrc: '/screens/citizen-view.png',
     screenAlt: 'COURT AI citizen case status and plain-language explanation',
   },
@@ -147,44 +148,6 @@ const SAFETY_PILLARS = [
     title: 'Private records stay protected.',
     description:
       'Access is filtered by court, role and case-level permissions so restricted files remain hidden from unauthorised users.',
-  },
-];
-
-const FIVE_PROBLEMS = [
-  {
-    num: '01',
-    title: 'Fragmented case records',
-    problem:
-      'Case details, filings, hearing dates and status updates often sit across separate records. Finding the complete history of a case requires repeated searches and manual coordination.',
-    solution: 'Centralised case registry, case timelines and hearing management.',
-  },
-  {
-    num: '02',
-    title: 'Paper-heavy documentation',
-    problem:
-      'Scanned PDFs and lengthy legal documents make it difficult to locate relevant information. Important details remain buried until documents are manually reviewed or processed.',
-    solution: 'Document extraction, OCR support and searchable document intelligence.',
-  },
-  {
-    num: '03',
-    title: 'Inaccessible hearing records',
-    problem:
-      'Audio recordings and spoken submissions are difficult to review, search and reference without a reliable transcript.',
-    solution: 'Timestamped audio transcription, editable transcripts and human review.',
-  },
-  {
-    num: '04',
-    title: 'Disconnected court workflows',
-    problem:
-      'Case registration, Judge assignment, hearing scheduling and document processing require coordination across multiple activities. Poorly connected workflows create delays and repeated administrative work.',
-    solution: 'Connected case, hearing and document workflows with role-based access.',
-  },
-  {
-    num: '05',
-    title: 'Limited citizen visibility',
-    problem:
-      'Citizens often struggle to locate case progress information or understand formal case updates written in complex legal language.',
-    solution: 'Public-safe case information and accessible explanations.',
   },
 ];
 
@@ -341,65 +304,8 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* 2. THE PROBLEM (warm black editorial split + 5 distinct challenges) */}
-      <section id="problem" className="bg-[var(--bg)] text-[var(--text)] pt-28 pb-20 border-t border-[var(--border)]">
-        <div className="mx-auto max-w-[1320px] px-6 space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            <div className="lg:col-span-4">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs font-medium text-[var(--text)]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                The problem
-              </span>
-            </div>
-
-            <div className="lg:col-span-8 space-y-6">
-              <h2 className="heading-editorial text-[clamp(34px,4.8vw,64px)] leading-[1.06] text-[var(--text)]">
-                Five challenges that make court workflows harder.
-              </h2>
-
-              <p className="max-w-2xl text-base sm:text-lg text-[var(--text-muted)] leading-relaxed">
-                From managing case records to understanding hearing proceedings, disconnected
-                information creates unnecessary work for court staff, legal professionals and
-                citizens.
-              </p>
-
-              <a
-                href="#how-it-works"
-                className="inline-block rounded-full border border-[var(--border-light)] bg-transparent px-6 py-2.5 text-sm font-medium text-[var(--text)] hover:border-[var(--text)] transition-colors"
-              >
-                See how it works
-              </a>
-            </div>
-          </div>
-
-          <div className="border border-[var(--border)] bg-[var(--surface)] divide-y divide-[var(--border)]">
-            {FIVE_PROBLEMS.map((item) => (
-              <div
-                key={item.num}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-7 sm:p-8 border-l-2 border-l-[var(--accent)] items-start"
-              >
-                <div className="lg:col-span-4 flex items-baseline gap-4">
-                  <span className="font-mono text-xs tracking-widest text-[var(--accent)] shrink-0">
-                    {item.num}
-                  </span>
-                  <h3 className="heading-editorial text-2xl text-[var(--text)]">{item.title}</h3>
-                </div>
-
-                <p className="lg:col-span-4 text-sm text-[var(--text-muted)] leading-relaxed">
-                  {item.problem}
-                </p>
-
-                <div className="lg:col-span-4 lg:border-l lg:border-[var(--border)] lg:pl-6 space-y-1.5">
-                  <span className="block font-mono text-[11px] uppercase tracking-widest text-[var(--accent)]">
-                    How COURT AI helps
-                  </span>
-                  <p className="text-sm text-[var(--text)] leading-relaxed">{item.solution}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 2. THE PROBLEM (5 alternating editorial problem-to-solution stories) */}
+      <ProblemStoriesSection />
 
       {/* 2B. COURTROOM ILLUSTRATION (interactive Three.js isometric courtroom) */}
       <section className="bg-[var(--bg)] text-[var(--text)] pb-24">

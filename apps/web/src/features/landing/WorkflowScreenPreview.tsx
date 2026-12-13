@@ -8,29 +8,49 @@ export interface WorkflowPreviewProps {
 
 const PREVIEW_ROWS = [
   {
-    badge: 'Case Registry • Sample',
+    badge: 'Case Registry · Illustrative',
     title: 'WP(C) / 2048 / 2026 — Mehta vs. Municipal Board',
-    lines: ['Status: Listed for Hearing', 'Assigned Judge: Hon. R. Sharma', 'Next Hearing: 18 Dec 2026 • Courtroom 4'],
+    lines: [
+      'Status: Listed for Hearing',
+      'Assigned Judge: Hon. R. Sharma',
+      'Next Hearing: 18 Dec 2026 · Courtroom 4',
+    ],
   },
   {
-    badge: 'OCR & Indexing • Sample',
+    badge: 'Document Indexing · Illustrative',
     title: 'Petition_Bundle_2048.pdf (24 pages)',
-    lines: ['Page 1–18: Selectable text extracted', 'Page 19–24: OCR complete (eng+hin)', 'Qdrant Status: Ready for retrieval'],
+    lines: [
+      'Selectable PDFs: Page-by-page text extracted (PyMuPDF)',
+      'Scanned PDFs: OCR fallback when Tesseract is configured',
+      'Vector Index: Page-level chunks stored in Qdrant',
+    ],
   },
   {
-    badge: 'Transcript Draft • Sample',
-    title: 'Hearing Audio — 12 Dec 2026 (14m 20s)',
-    lines: ['[00:02:14] Speaker 1 (Tentative): Matter called for preliminary reply...', '[00:04:50] Speaker 2 (Tentative): Copy of notice placed at page 12...', 'Review State: Draft — Pending Judicial Review'],
+    badge: 'Hearing Schedule · Illustrative',
+    title: 'Hearing Slot — 18 Dec 2026 at 10:30 AM',
+    lines: [
+      'Assigned Judge: Hon. R. Sharma · Courtroom 4',
+      'Conflict Check: Passed (±30 min Judge buffer clear)',
+      'Scheduling Status: Scheduled · Auditable event logged',
+    ],
   },
   {
-    badge: 'Cited Q&A • Sample',
+    badge: 'Transcript & Cited Q&A · Illustrative',
     title: 'Q: What deadline was granted for the counter-affidavit?',
-    lines: ['Answer: Four weeks from 12 Dec 2026 to file the reply affidavit.', 'Citation: Order_12Dec.pdf • Page 3, Paragraph 4', 'Grounding: Verified against retrieved chunk'],
+    lines: [
+      'Answer: Four weeks from 12 Dec 2026 to file the reply affidavit.',
+      'Citation: Order_12Dec.pdf · Page 3, Paragraph 4',
+      'Review State: Draft transcript & summary subject to judicial review',
+    ],
   },
   {
-    badge: 'Citizen Explanation • Sample',
-    title: 'Plain-Language Summary (Informational Only)',
-    lines: ['What happened: The court directed the respondent to submit written reply within 4 weeks.', 'Next date: 18 Dec 2026 (listed for completion of pleadings).', 'Note: Original court order remains authoritative.'],
+    badge: 'Citizen View · Illustrative',
+    title: 'Public Case View & Plain-Language Summary',
+    lines: [
+      'Public Status: Listed for Hearing · Next Date: 18 Dec 2026',
+      'Order Summary (EN / HI): Respondent to file written reply within 4 weeks.',
+      'Note: Informational assistance only; original court order remains authoritative.',
+    ],
   },
 ];
 
