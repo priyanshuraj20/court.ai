@@ -10,7 +10,7 @@ declare module 'express-serve-static-core' {
   }
 }
 
-const AUTH_CACHE_TTL_MS = 15_000;
+const AUTH_CACHE_TTL_MS = 60_000;
 const authUserCache = new Map<string, { value: AuthUserDTO | null; expiresAt: number }>();
 
 export function invalidateAuthUserCache(userId?: string): void {

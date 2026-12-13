@@ -1,8 +1,9 @@
 import { LogOut, Menu, X } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Suspense, useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth-context';
 import { CourtLogo } from './CourtLogo';
+import { LoadingSkeleton } from './FeedbackStates';
 
 export interface NavItem {
   to: string;
@@ -111,7 +112,9 @@ export function AppShell({
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </header>
-        <main className="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto">{children}</main>
+        <main className="flex-1 p-6 lg:p-8 max-w-6xl w-full mx-auto">
+          <Suspense fallback={<LoadingSkeleton rows={4} />}>{children}</Suspense>
+        </main>
       </div>
     </div>
   );
