@@ -31,7 +31,7 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
       <div className="relative z-10 mx-auto w-full max-w-[1320px] flex items-center justify-between px-6 py-6 sm:px-12">
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(243,236,221,0.28)] bg-[rgba(13,10,8,0.55)] px-3.5 py-1.5 text-xs font-medium text-[var(--text)] hover:border-[rgba(243,236,221,0.65)] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F3ECDD] hover:text-[#FFF8F0] transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           Back to Home
@@ -41,39 +41,39 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
         </div>
       </div>
 
-      {/* Main centered split: white auth card + larger brand/description side */}
+      {/* Main centered split: warm-dark auth card + clean bottom-left brand/description */}
       <div className="relative z-10 mx-auto w-full max-w-[1160px] flex-1 flex items-center px-6 py-8 sm:px-12">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Left / Center-Left: Solid white card so form text and inputs are always 100% readable */}
-          <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-md rounded-2xl bg-white p-8 sm:p-10 shadow-2xl border border-black/10">
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left: Dark surface card */}
+          <div className="lg:col-span-6 flex items-center justify-center">
+            <div
+              className="auth-dark-card w-full max-w-md rounded-[12px] bg-[#16110D] border border-[#2A221B] p-8 sm:p-10 text-[#F3ECDD]"
+              style={{ boxShadow: '0 24px 60px rgba(0, 0, 0, 0.45)' }}
+            >
               <div className="mb-7">
-                <span className="inline-flex items-center gap-2 rounded-full bg-black/5 px-3.5 py-1 text-xs font-medium text-[#111111] mb-4">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true" />
-                  Educational Prototype
-                </span>
-                <h1 className="heading-editorial text-3xl sm:text-4xl text-[#111111]">{title}</h1>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">{subtitle}</p>
+                <h1 className="heading-editorial text-3xl sm:text-4xl text-[#F3ECDD]">{title}</h1>
+                <p className="mt-2 text-sm text-[#B9AE9A] leading-relaxed">{subtitle}</p>
               </div>
 
               {children}
 
-              {footer ? <div className="mt-6 text-sm text-[#5B6577]">{footer}</div> : null}
+              {footer ? <div className="mt-6 text-sm text-[#B9AE9A]">{footer}</div> : null}
+
+              <p className="mt-6 text-xs text-[#B9AE9A]">
+                Educational prototype. Synthetic data only.
+              </p>
             </div>
           </div>
 
-          {/* Right: Larger brand logo + legible description over dark-tinted photo */}
-          <aside className="hidden lg:flex lg:col-span-6 flex-col items-center justify-center text-center px-6">
+          {/* Right: Logo (40px) and one line at bottom-left, no box or border */}
+          <aside className="hidden lg:flex lg:col-span-6 flex-col justify-end items-start text-left pb-2">
             <div
-              className="max-w-md space-y-6 rounded-2xl border border-[rgba(243,236,221,0.16)] bg-[rgba(13,10,8,0.52)] px-10 py-12"
+              className="max-w-sm space-y-3"
               style={{ textShadow: '0 2px 20px rgba(0, 0, 0, 0.7)' }}
             >
-              <div className="flex justify-center">
-                <CourtLogo variant="dark" className="h-20 w-auto" />
-              </div>
-              <p className="text-base text-[var(--text)] leading-relaxed">
-                Role-based judicial workflow, controlled document intelligence, and transparent case
-                administration.
+              <CourtLogo variant="dark" className="h-10 w-auto" />
+              <p className="text-sm text-[#F3ECDD] leading-relaxed">
+                Role-based case workflow with cited document search and human review.
               </p>
             </div>
           </aside>

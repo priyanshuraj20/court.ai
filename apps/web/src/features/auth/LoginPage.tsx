@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthSplitLayout } from '../../components/AuthSplitLayout';
 import { ErrorBanner } from '../../components/FeedbackStates';
 import { FormField, TextInput } from '../../components/FormField';
+import { DEMO_ACCOUNTS } from '../../config/demoAccounts';
 import { ApiClientError } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
 
@@ -15,6 +16,8 @@ export function LoginPage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
+  const showDemoAccounts = import.meta.env.VITE_SHOW_DEMO_ACCOUNTS === 'true';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -61,13 +64,13 @@ export function LoginPage() {
         <div className="space-y-1.5">
           <p>
             Have a Court Admin invitation?{' '}
-            <Link to="/accept-invitation" className="font-medium text-blue-600 hover:underline">
+            <Link to="/accept-invitation" className="font-medium text-[#E08A7E] hover:underline">
               Accept invitation
             </Link>
           </p>
           <p>
             Have a Judge or Court Staff license key?{' '}
-            <Link to="/register/license" className="font-medium text-blue-600 hover:underline">
+            <Link to="/register/license" className="font-medium text-[#E08A7E] hover:underline">
               Register with license key
             </Link>
           </p>
@@ -104,10 +107,51 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full rounded-full bg-black px-4 py-2.5 text-sm font-medium text-white hover:bg-[#21201D] disabled:opacity-50 transition-colors"
+          className="w-full rounded-[8px] bg-[#D4574A] px-4 py-3 text-sm font-medium text-[#FFF8F0] hover:bg-[#E36B5D] disabled:opacity-50 transition-colors"
         >
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </button>
+
+        {showDemoAccounts ? (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setDemoOpen((prev) => !prev)}
+              aria-expanded={demoOpen}
+              className="text-xs font-medium text-[#B9AE9A] hover:text-[#F3ECDD] transition-colors"
+            >
+              Demo accounts {demoOpen ? '−' : '+'}
+            </button>
+
+            {demoOpen ? (
+              <div className="mt-2.5 divide-y divide-[#2A221B] rounded-[8px] border border-[#2A221B] bg-[#0D0A08]">
+                {DEMO_ACCOUNTS.map((account) => (
+                  <div
+                    key={account.role}
+                    className="flex items-center justify-between gap-3 px-3 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-medium text-[#F3ECDD]">{account.role}</p>
+                      <p className="truncate text-[#B9AE9A]">{account.email}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEmail(account.email);
+                        setPassword(account.password);
+                        setFieldErrors({});
+                        setFormError(null);
+                      }}
+                      className="shrink-0 rounded border border-[#3A3026] px-2.5 py-1 text-xs font-medium text-[#E08A7E] hover:border-[#D4574A] hover:text-[#FFF8F0] transition-colors"
+                    >
+                      Fill
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </form>
     </AuthSplitLayout>
   );
