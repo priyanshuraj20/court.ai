@@ -16,9 +16,8 @@ const envSchema = z.object({
     .enum(['true', 'false'])
     .default('false')
     .transform((v) => v === 'true'),
-  EMAIL_PROVIDER: z.enum(['resend', 'smtp']).default('resend'),
-  RESEND_API_KEY: z.string().optional().default(''),
-  EMAIL_FROM: z.string().min(1).default('COURT AI <onboarding@resend.dev>'),
+  EMAIL_PROVIDER: z.enum(['smtp']).default('smtp'),
+  EMAIL_FROM: z.string().min(1).default('COURT AI <no-reply@courtai.local>'),
   SMTP_HOST: z.string().optional().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z
