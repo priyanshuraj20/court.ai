@@ -124,10 +124,10 @@ export function InvitationsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+          <h1 className="heading-editorial text-3xl text-[#111111]">
             Court Admin Invitations
           </h1>
-          <p className="text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600">
             Issue single-use, expiring invitations bound to a court and email address.
           </p>
         </div>
@@ -138,7 +138,7 @@ export function InvitationsPage() {
             setModalError(null);
             setFormOpen(true);
           }}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-[#21201D] transition-colors"
         >
           <MailPlus className="h-4 w-4" aria-hidden="true" />
           Invite Court Admin
@@ -214,14 +214,14 @@ export function InvitationsPage() {
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              className="rounded-full border border-black/15 px-5 py-2 text-sm font-medium text-[#111111] hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-[#21201D] disabled:opacity-50"
             >
               {createMutation.isPending ? 'Generating...' : 'Generate Invitation'}
             </button>

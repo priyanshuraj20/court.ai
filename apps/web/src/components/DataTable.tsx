@@ -18,9 +18,9 @@ export function DataTable<T>({
   getKey: (item: T) => string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-      <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-        <thead className="bg-slate-50/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+    <div className="overflow-x-auto rounded-xl border border-black/10 bg-white">
+      <table className="min-w-full divide-y divide-black/10 text-left text-sm">
+        <thead className="bg-[#FAFAFA] text-[11px] font-semibold uppercase tracking-wider text-slate-500">
           <tr>
             {columns.map((col) => (
               <th key={col.key} scope="col" className={`px-4 py-3.5 ${col.className ?? ''}`}>
@@ -66,7 +66,7 @@ export function Pagination({
           type="button"
           disabled={meta.page <= 1}
           onClick={() => onPageChange(meta.page - 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors"
+          className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-[#111111] hover:bg-slate-50 disabled:opacity-40 transition-colors"
         >
           Previous
         </button>
@@ -74,7 +74,7 @@ export function Pagination({
           type="button"
           disabled={meta.page >= meta.totalPages}
           onClick={() => onPageChange(meta.page + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors"
+          className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-[#111111] hover:bg-slate-50 disabled:opacity-40 transition-colors"
         >
           Next
         </button>

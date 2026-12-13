@@ -68,7 +68,7 @@ export function ConfirmModal({
           type="button"
           onClick={onCancel}
           disabled={isSubmitting}
-          className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="rounded-full border border-black/15 bg-white px-5 py-2 text-sm font-medium text-[#111111] hover:bg-slate-50"
         >
           Cancel
         </button>
@@ -76,8 +76,8 @@ export function ConfirmModal({
           type="button"
           onClick={onConfirm}
           disabled={isSubmitting}
-          className={`rounded-lg px-4 py-2 text-sm font-medium text-white disabled:opacity-50 ${
-            isDestructive ? 'bg-red-600 hover:bg-red-700' : 'bg-slate-900 hover:bg-slate-800'
+          className={`rounded-full px-5 py-2 text-sm font-medium text-white disabled:opacity-50 ${
+            isDestructive ? 'bg-red-600 hover:bg-red-700' : 'bg-black hover:bg-[#21201D]'
           }`}
         >
           {isSubmitting ? 'Processing...' : confirmLabel}
@@ -159,7 +159,7 @@ export function OneTimeSecretModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+            className="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-[#21201D]"
           >
             Done
           </button>

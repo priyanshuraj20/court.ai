@@ -29,12 +29,12 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
 
         <div className="w-full max-w-md mx-auto my-auto py-8">
           <div className="mb-8">
-            <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 mb-4">
+            <span className="inline-flex items-center gap-2 rounded-full bg-black/5 px-3.5 py-1 text-xs font-medium text-[#111111] mb-4">
               <span className="h-1.5 w-1.5 rounded-full bg-[#EAB34B]" aria-hidden="true" />
               Educational Prototype
             </span>
-            <h1 className="heading-editorial text-3xl text-[#101828]">{title}</h1>
-            <p className="mt-2 text-sm text-[#5B6577] leading-relaxed">{subtitle}</p>
+            <h1 className="heading-editorial text-3xl sm:text-4xl text-[#111111]">{title}</h1>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">{subtitle}</p>
           </div>
 
           {children}
@@ -42,8 +42,8 @@ export function AuthSplitLayout({ title, subtitle, children, footer }: AuthSplit
           {footer ? <div className="mt-6 text-sm text-[#5B6577]">{footer}</div> : null}
         </div>
 
-        <p className="text-xs text-[#5B6577]">
-          COURT AI — Role-based judicial workflow prototype
+        <p className="text-xs text-slate-400">
+          COURT AI — Judicial workflow prototype
         </p>
       </div>
 

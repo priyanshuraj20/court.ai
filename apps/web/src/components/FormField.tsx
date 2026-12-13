@@ -33,7 +33,7 @@ export function FormField({
 }
 
 const baseInputClass =
-  'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors';
+  'w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-colors';
 
 export function TextInput({
   hasError,
@@ -42,7 +42,7 @@ export function TextInput({
 }: InputHTMLAttributes<HTMLInputElement> & { hasError?: boolean }) {
   const borderClass = hasError
     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-    : 'border-slate-300 focus:border-slate-900 focus:ring-slate-200';
+    : 'border-black/15 focus:border-black focus:ring-black/10';
   return <input className={`${baseInputClass} ${borderClass} ${className}`} {...props} />;
 }
 
@@ -54,7 +54,7 @@ export function SelectInput({
 }: SelectHTMLAttributes<HTMLSelectElement> & { hasError?: boolean }) {
   const borderClass = hasError
     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-    : 'border-slate-300 focus:border-slate-900 focus:ring-slate-200';
+    : 'border-black/15 focus:border-black focus:ring-black/10';
   return (
     <select className={`${baseInputClass} ${borderClass} ${className}`} {...props}>
       {children}
@@ -69,6 +69,6 @@ export function TextAreaInput({
 }: TextareaHTMLAttributes<HTMLTextAreaElement> & { hasError?: boolean }) {
   const borderClass = hasError
     ? 'border-red-500 focus:border-red-500 focus:ring-red-200'
-    : 'border-slate-300 focus:border-slate-900 focus:ring-slate-200';
+    : 'border-black/15 focus:border-black focus:ring-black/10';
   return <textarea className={`${baseInputClass} ${borderClass} ${className}`} {...props} />;
 }

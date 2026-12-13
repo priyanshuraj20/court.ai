@@ -186,18 +186,20 @@ All routes mount under `/api/v1`.
 
 ## 7. Design System & UI Extension Rules
 
-Derived from the 11 reference screenshots while strictly preserving COURT AI independence (`DEC-02`, SRS `§8`):
+Derived from the reference screenshots and aligned identically across the public landing page, auth flows, and all role workspaces (`DEC-02`, SRS `§8`):
+- **Typography:** `"Plus Jakarta Sans"` + `"Inter"` (`heading-editorial`: `font-weight: 500`, `letter-spacing: -0.03em`; body: `font-weight: 400`).
 - **Color Tokens:**
-  - Brand dark surface: `#0B0B0B` / `#141417`
-  - Workspace canvas: `#F8FAFC` (app shell) & `#FFFFFF` (cards/tables/forms)
-  - Borders & dividers: `#E2E8F0` (`1px solid`)
-  - Primary text: `#0F172A`, Muted text: `#64748B`
-  - Accent gold: `#EAB34B` (role indicator dot `•`, subtle highlights, primary hero/auth accent)
-  - Primary operational action button: `#0F172A` (`text-white`, `hover:bg-slate-800`)
+  - Pure dark brand surface & sidebar: `#000000` (with `#21201D` warm charcoal hover/CTA surface)
+  - Workspace canvas & cards: `#FAFAFA` app background & `#FFFFFF` cards/tables/forms
+  - Borders & dividers: `1px solid rgba(0, 0, 0, 0.10)` (`border-black/10`)
+  - Primary text: `#111111`, Muted text: `#64748B`
+  - Accent gold: `#EAB34B` (role indicator dot `•`, KPI card top rule `border-t-2 border-t-[#EAB34B]`, primary hero CTA)
+  - Primary operational action button: `rounded-full bg-[#000000] text-white hover:bg-[#21201D]` (secondary: `rounded-full border border-black/15`)
   - Semantic status colors: Success `#15803D`, Warning `#B45309`, Danger `#DC2626`, Info `#2563EB`
-- **Layout Archetypes:**
-  1. **Auth & Onboarding (`Login`, `/accept-invitation`, `/register/license`, `/register/lawyer`, `/register/citizen`):** 50/50 `AuthSplitLayout` matching the `license-key-registration` reference structure (left crisp white form + inline error alerts + segmented 4×4 input for 16-char keys; right `#0B0B0B` COURT AI brand panel).
-  2. **Role Dashboards & Operational Workspaces:** Clean light-first `AppShell` (compact `#0B0B0B` left sidebar with `#EAB34B` active dot + white main workspace, flat bordered tables/forms, generous whitespace, zero random gradients, zero decorative AI illustrations, zero emojis).
+- **Brand Assets:** `CourtLogo` (`/brand/court-ai-mark-ivory-on-dark.svg` on dark, `/brand/court-ai-mark-on-light.svg` on light) + favicon (`/brand/court-ai-app-icon.svg`).
+- **Layout Archetypes (Applies to Prompts 1–5):**
+  1. **Auth & Onboarding (`Login`, `/accept-invitation`, `/register/license`, `/register/lawyer`, `/register/citizen`):** 50/50 `AuthSplitLayout` (left crisp white form + `• Educational Prototype` pill + `.heading-editorial` title + inline error alerts + segmented 4×4 input for 16-char keys; right `#000000` COURT AI brand panel).
+  2. **Role Dashboards & Operational Workspaces:** Clean light-first `AppShell` (`#000000` left sidebar with `#EAB34B` active dot + `#FAFAFA` main workspace, white `border-black/10` cards/tables, `rounded-full` action pills, zero random gradients, zero emojis).
   3. **Document / Transcript / Order Split Workspace (`Judge`, `Lawyer`, `Citizen`):** Two-column workspace keeping original PDF page / audio timeline / original order visible alongside AI drafts, citations, and mandatory AI-generated / informational disclaimers.
 - **Mandatory Screen States:** Every view implements `loading` skeleton, actionable `empty` state, inline `validation` feedback, `success` confirmation / one-time secret modal, `forbidden` (`403`) fallback, `failure` retry banner, and `ConfirmModal` for destructive/irreversible actions.
 

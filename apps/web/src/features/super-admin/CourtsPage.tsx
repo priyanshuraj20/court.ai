@@ -169,13 +169,13 @@ export function CourtsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Court Organisations</h1>
-          <p className="text-sm text-slate-600">Create, update, and deactivate court tenants.</p>
+          <h1 className="heading-editorial text-3xl text-[#111111]">Court Organisations</h1>
+          <p className="mt-1 text-sm text-slate-600">Create, update, and deactivate court tenants.</p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
+          className="inline-flex items-center gap-2 rounded-full bg-black px-5 py-2.5 text-sm font-medium text-white hover:bg-[#21201D] transition-colors"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           New Court
@@ -228,7 +228,7 @@ export function CourtsPage() {
             <button
               type="button"
               onClick={openCreate}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white"
+              className="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-[#21201D]"
             >
               Create Court
             </button>
@@ -294,14 +294,14 @@ export function CourtsPage() {
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              className="rounded-full border border-black/15 px-5 py-2 text-sm font-medium text-[#111111] hover:bg-slate-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-full bg-black px-5 py-2 text-sm font-medium text-white hover:bg-[#21201D] disabled:opacity-50"
             >
               {saveMutation.isPending ? 'Saving...' : 'Save Court'}
             </button>

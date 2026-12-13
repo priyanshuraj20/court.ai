@@ -90,7 +90,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-[#FAFAFA]">
       <aside className="hidden lg:block w-64 shrink-0">{sidebarContent}</aside>
 
       {mobileOpen ? (
