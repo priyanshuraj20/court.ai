@@ -1,5 +1,6 @@
 import { Check, Copy, X } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
+import type { EmailDeliveryStatusDTO } from '@court-ai/shared-types';
 
 export function Modal({
   open,
@@ -95,6 +96,8 @@ export function OneTimeSecretModal({
   shareUrl,
   linkLabel = 'Invitation Link',
   tokenLabel = 'Raw One-Time Token',
+  emailDelivery,
+  recipientEmail,
   onClose,
 }: {
   open: boolean;
@@ -104,6 +107,8 @@ export function OneTimeSecretModal({
   shareUrl: string;
   linkLabel?: string;
   tokenLabel?: string;
+  emailDelivery?: EmailDeliveryStatusDTO;
+  recipientEmail?: string;
   onClose: () => void;
 }) {
   const [copied, setCopied] = useState<'token' | 'url' | null>(null);
@@ -117,6 +122,20 @@ export function OneTimeSecretModal({
   return (
     <Modal open={open} title={title} onClose={onClose}>
       <div className="space-y-4">
+        {emailDelivery?.sent ? (
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+            Onboarding email sent{recipientEmail ? ` to ${recipientEmail}` : ''} via Resend. You
+            can also copy the link or credential below if needed.
+          </div>
+        ) : null}
+
+        {emailDelivery && !emailDelivery.sent && emailDelivery.provider !== 'disabled' ? (
+          <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-900">
+            Email could not be delivered{recipientEmail ? ` to ${recipientEmail}` : ''}:{' '}
+            {emailDelivery.reason ?? 'Delivery rejected'}. Use the link below manually.
+          </div>
+        ) : null}
+
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           {warning}
         </div>

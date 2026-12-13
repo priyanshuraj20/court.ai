@@ -225,6 +225,8 @@ export function LicensesPage() {
         shareUrl={registrationUrl}
         linkLabel="Registration Link"
         tokenLabel="One-Time License Key"
+        emailDelivery={createdSecret?.emailDelivery}
+        recipientEmail={createdSecret?.license.intendedEmail}
         onClose={() => setCreatedSecret(null)}
       />
 

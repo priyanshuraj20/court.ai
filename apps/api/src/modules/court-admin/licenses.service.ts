@@ -8,6 +8,7 @@ import type {
 } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
 import { getEnv } from '../../config/env.js';
+import { sendOnboardingEmail } from '../../config/mailer.js';
 import { generateLicenseKey, hashToken, normalizeLicenseKey } from '../../utils/crypto.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
@@ -133,12 +134,23 @@ export async function createLicense(
   });
 
   const env = getEnv();
-  const registerUrl = `${env.APP_BASE_URL}/register/license?email=${encodeURIComponent(normalizedEmail)}`;
+  const registerUrl = `${env.APP_BASE_URL}/register/license?key=${encodeURIComponent(formattedKey)}&email=${encodeURIComponent(normalizedEmail)}`;
+
+  const emailDelivery = await sendOnboardingEmail({
+    to: normalizedEmail,
+    recipientRole: input.role,
+    courtName: license.court.name,
+    actionUrl: registerUrl,
+    oneTimeSecret: formattedKey,
+    expiresAt,
+    correlationId,
+  });
 
   return {
     license: mapLicense(license),
     oneTimeKey: formattedKey,
     registerUrl,
+    emailDelivery,
   };
 }
 

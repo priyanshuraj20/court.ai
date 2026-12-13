@@ -7,6 +7,7 @@ import type {
 } from '@court-ai/shared-types';
 import { prisma } from '../../config/db.js';
 import { getEnv } from '../../config/env.js';
+import { sendOnboardingEmail } from '../../config/mailer.js';
 import { generateRandomToken, hashToken } from '../../utils/crypto.js';
 import { BadRequestError, ConflictError, NotFoundError } from '../../utils/errors.js';
 import { recordAudit } from '../audit/audit.service.js';
@@ -94,10 +95,21 @@ export async function createCourtAdminInvitation(
   const env = getEnv();
   const inviteUrl = `${env.APP_BASE_URL}/accept-invitation?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(normalizedEmail)}`;
 
+  const emailDelivery = await sendOnboardingEmail({
+    to: normalizedEmail,
+    recipientRole: 'COURT_ADMIN',
+    courtName: court.name,
+    actionUrl: inviteUrl,
+    oneTimeSecret: rawToken,
+    expiresAt,
+    correlationId,
+  });
+
   return {
     invitation: mapInvitation(invitation),
     oneTimeToken: rawToken,
     inviteUrl,
+    emailDelivery,
   };
 }
 

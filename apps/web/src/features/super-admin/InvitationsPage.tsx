@@ -244,6 +244,8 @@ export function InvitationsPage() {
         warning="Copy this invitation link or token now. For security, the raw token is hashed in PostgreSQL and will never be shown again."
         token={createdSecret?.oneTimeToken ?? ''}
         shareUrl={createdSecret?.inviteUrl ?? ''}
+        emailDelivery={createdSecret?.emailDelivery}
+        recipientEmail={createdSecret?.invitation.email}
         onClose={() => setCreatedSecret(null)}
       />
 

@@ -206,6 +206,8 @@ export function CourtUsersPage({ role }: CourtUsersPageProps) {
         shareUrl={registrationUrl}
         linkLabel="Registration Link"
         tokenLabel="One-Time License Key"
+        emailDelivery={createdSecret?.emailDelivery}
+        recipientEmail={createdSecret?.license.intendedEmail}
         onClose={() => setCreatedSecret(null)}
       />
 

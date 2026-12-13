@@ -26,6 +26,7 @@ export const logger = pino({
       '*.GEMINI_API_KEY',
       '*.QDRANT_API_KEY',
       '*.UPSTASH_REDIS_REST_TOKEN',
+      '*.RESEND_API_KEY',
     ],
     censor: '[REDACTED]',
   },

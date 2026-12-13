@@ -108,11 +108,18 @@ export interface CreateInvitationRequestDTO {
   expiresInHours?: number;
 }
 
+export interface EmailDeliveryStatusDTO {
+  sent: boolean;
+  provider: 'disabled' | 'resend';
+  reason?: string;
+}
+
 export interface CreateInvitationResponseDTO {
   invitation: CourtInvitationDTO;
   /** Returned once at creation time for copying/sharing; never stored raw or logged. */
   oneTimeToken: string;
   inviteUrl: string;
+  emailDelivery?: EmailDeliveryStatusDTO;
 }
 
 export interface AuditLogDTO {
@@ -170,6 +177,7 @@ export interface CreateLicenseResponseDTO {
   /** Displayed once in creator UI modal; normalized/hashed at rest and never logged. */
   oneTimeKey: string;
   registerUrl: string;
+  emailDelivery?: EmailDeliveryStatusDTO;
 }
 
 export interface RegisterWithLicenseRequestDTO {
