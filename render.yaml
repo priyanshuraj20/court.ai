@@ -3,7 +3,7 @@ services:
     name: courtai-api
     runtime: node
     plan: free
-    buildCommand: npm ci && npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/api && npm run prisma:generate --workspace=@court-ai/api
+    buildCommand: npm ci --include=dev && npm run build --workspace=@court-ai/shared-types && npm run prisma:generate --workspace=@court-ai/api && npm run build --workspace=@court-ai/api
     startCommand: npm run prisma:migrate:deploy --workspace=@court-ai/api && npm run start --workspace=@court-ai/api
     healthCheckPath: /api/v1/health/ready
     envVars:
@@ -13,6 +13,8 @@ services:
         value: "false"
       - key: STORAGE_PRIMARY_PROVIDER
         value: minio
+      - key: REDIS_URL
+        value: redis://red-dcfap7d6e07s73c4sqng:6379
       - key: EMAIL_ENABLED
         value: "false"
 
@@ -20,13 +22,15 @@ services:
     name: courtai-worker
     runtime: node
     plan: starter
-    buildCommand: npm ci && npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/api && npm run prisma:generate --workspace=@court-ai/api
+    buildCommand: npm ci --include=dev && npm run build --workspace=@court-ai/shared-types && npm run prisma:generate --workspace=@court-ai/api && npm run build --workspace=@court-ai/api
     startCommand: node apps/api/dist/worker.js
     envVars:
       - key: NODE_ENV
         value: production
       - key: STORAGE_PRIMARY_PROVIDER
         value: minio
+      - key: REDIS_URL
+        value: redis://red-dcfap7d6e07s73c4sqng:6379
       - key: EMAIL_ENABLED
         value: "false"
 
@@ -39,6 +43,8 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
       - key: QDRANT_COLLECTION
         value: court_ai_chunks
       - key: GEMINI_LLM_MODEL

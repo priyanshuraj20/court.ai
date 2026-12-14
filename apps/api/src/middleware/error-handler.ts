@@ -90,7 +90,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
       } satisfies ApiErrorResponse);
       return;
     }
-    if (['P1001', 'P1002', 'P1008', 'P1017', 'P2024'].includes(err.code)) {
+    if (['P1001', 'P1002', 'P1008', 'P1017', 'P2024', 'P2028'].includes(err.code)) {
       logger.error({ errCode: err.code, correlationId }, 'Database connectivity/pool error');
       res.status(503).json({
         error: {

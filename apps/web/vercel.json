@@ -1,4 +1,8 @@
 {
+  "framework": "vite",
+  "installCommand": "cd ../.. && npm ci",
+  "buildCommand": "cd ../.. && npm run build --workspace=@court-ai/shared-types && npm run build --workspace=@court-ai/web",
+  "outputDirectory": "dist",
   "rewrites": [
     {
       "source": "/(.*)",
